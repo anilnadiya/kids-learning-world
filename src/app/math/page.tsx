@@ -9,6 +9,7 @@ import {
   numberToEnglishWord,
   numberToGujaratiWord,
 } from "@/data/math";
+import { INDIAN_CURRENCY, SHOP_QUESTIONS } from "@/data/std1";
 import { useApp } from "@/hooks/useApp";
 import { t } from "@/data/i18n";
 import { cn, formatNumber, shuffle } from "@/lib/utils";
@@ -18,7 +19,7 @@ import { BubbleCard } from "@/components/ui/BubbleCard";
 import { AudioButton } from "@/components/ui/AudioButton";
 import { ToyButton } from "@/components/ui/ToyButton";
 
-type MathTab = "numbers" | "names" | "counting" | "order" | "compare" | "ops" | "shapes" | "tables";
+type MathTab = "numbers" | "names" | "counting" | "order" | "compare" | "ops" | "shapes" | "tables" | "place" | "money";
 
 function ShapeSvg({ id, color }: { id: string; color: string }) {
   switch (id) {
@@ -99,6 +100,12 @@ export default function MathPage() {
   // Times Tables Preview (Std 1 bridge!)
   const [tableNum, setTableNum] = useState(2);
 
+  // Place Value (Tens & Ones) + Indian Money Shop (Std 1)
+  const [pvNum, setPvNum] = useState(24);
+  const [shopIdx, setShopIdx] = useState(0);
+  const [shopFeedback, setShopFeedback] = useState<"ok" | "try" | null>(null);
+  const currentShop = SHOP_QUESTIONS[shopIdx % SHOP_QUESTIONS.length];
+
   const tabItems: TabItem<MathTab>[] = [
     { id: "numbers", label: "1–100", emoji: "🔢" },
     { id: "names", label: medium === "gu" ? "સંખ્યા નામ" : "Names", emoji: "📝" },
@@ -108,6 +115,8 @@ export default function MathPage() {
     { id: "ops", label: medium === "gu" ? "સરવાળા/બાદબાકી" : "+ and −", emoji: "➕" },
     { id: "shapes", label: medium === "gu" ? "આકાર અને પેટર્ન" : "Shapes", emoji: "🔺" },
     { id: "tables", label: medium === "gu" ? "ઘડિયા" : "Tables", emoji: "✖️" },
+    { id: "place", label: medium === "gu" ? "દશક/એકમ" : "Tens & Ones", emoji: "🧱" },
+    { id: "money", label: medium === "gu" ? "₹ ચલણ" : "₹ Money", emoji: "💰" },
   ];
 
   return (
@@ -469,6 +478,171 @@ export default function MathPage() {
                 );
               })}
             </div>
+          </BubbleCard>
+        </div>
+      )}
+
+      {/* Place Value: Tens & Ones (Std 1) */}
+      {tab === "place" && (
+        <BubbleCard tone="sky" className="text-center space-y-5">
+          <h2 className="font-display text-2xl font-bold text-[#27324A]">
+            🧱 {medium === "gu" ? "દશક અને એકમ (Place Value)" : "Tens & Ones (Place Value)"}
+          </h2>
+          <div className="flex items-center justify-center gap-4">
+            <ToyButton
+              variant="white"
+              size="sm"
+              onClick={() => setPvNum((n) => Math.max(10, n - 1))}
+            >
+              −
+            </ToyButton>
+            <div className="font-display text-6xl font-bold text-sky-600 min-w-[96px]">
+              {formatNumber(pvNum, medium)}
+            </div>
+            <ToyButton
+              variant="white"
+              size="sm"
+              onClick={() => setPvNum((n) => Math.min(99, n + 1))}
+            >
+              +
+            </ToyButton>
+          </div>
+
+          <input
+            type="range"
+            min={10}
+            max={99}
+            value={pvNum}
+            onChange={(e) => setPvNum(Number(e.target.value))}
+            className="w-full max-w-sm accent-sky-500"
+          />
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-xl mx-auto">
+            <div className="rounded-3xl bg-white border-2 border-sky-200 p-4 space-y-2">
+              <p className="font-display text-lg font-bold text-sky-700">
+                {formatNumber(Math.floor(pvNum / 10), medium)}{" "}
+                {medium === "gu" ? "દશક" : "Tens"} (= {formatNumber(Math.floor(pvNum / 10) * 10, medium)})
+              </p>
+              <div className="flex flex-wrap justify-center gap-1.5">
+                {Array.from({ length: Math.floor(pvNum / 10) }).map((_, i) => (
+                  <span
+                    key={i}
+                    className="w-5 h-12 rounded-md bg-sky-400 border border-sky-600 inline-block"
+                  />
+                ))}
+              </div>
+            </div>
+            <div className="rounded-3xl bg-white border-2 border-amber-200 p-4 space-y-2">
+              <p className="font-display text-lg font-bold text-amber-700">
+                {formatNumber(pvNum % 10, medium)}{" "}
+                {medium === "gu" ? "એકમ" : "Ones"} (= {formatNumber(pvNum % 10, medium)})
+              </p>
+              <div className="flex flex-wrap justify-center gap-1.5">
+                {Array.from({ length: pvNum % 10 }).map((_, i) => (
+                  <span
+                    key={i}
+                    className="w-5 h-5 rounded-full bg-amber-400 border border-amber-600 inline-block"
+                  />
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <p className="font-display text-xl font-bold text-[#27324A]">
+            {formatNumber(Math.floor(pvNum / 10) * 10, medium)} + {formatNumber(pvNum % 10, medium)} ={" "}
+            <span className="text-emerald-600">{formatNumber(pvNum, medium)}</span>
+          </p>
+        </BubbleCard>
+      )}
+
+      {/* Indian Money ₹ Coins, Notes & Mini Shop (Std 1) */}
+      {tab === "money" && (
+        <div className="space-y-5">
+          <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
+            {INDIAN_CURRENCY.map((c) => (
+              <button
+                key={c.value}
+                type="button"
+                onClick={() => {
+                  sfx("pop");
+                  speak(c.label[medium], medium === "gu" ? "gu-IN" : "en-IN");
+                }}
+                className="p-3 rounded-2xl border-2 border-b-4 flex flex-col items-center justify-center gap-1 cursor-pointer transition-all hover:-translate-y-0.5"
+                style={{ backgroundColor: c.color, borderColor: c.border }}
+              >
+                <span
+                  className={cn(
+                    "font-display font-bold text-xl flex items-center justify-center border-2 bg-white/75",
+                    c.kind === "coin" ? "w-12 h-12 rounded-full" : "w-16 h-10 rounded-lg"
+                  )}
+                  style={{ borderColor: c.border }}
+                >
+                  ₹{formatNumber(c.value, medium)}
+                </span>
+                <span className="text-xs font-display font-bold text-[#27324A]">
+                  {c.label[medium]}
+                </span>
+              </button>
+            ))}
+          </div>
+
+          <BubbleCard tone="sun" className="text-center space-y-4">
+            <h2 className="font-display text-2xl font-bold text-[#27324A]">
+              🛒 {medium === "gu" ? "નાનકડી દુકાન — કુલ ₹ કેટલા થયા?" : "Mini Shop — How much in total?"}
+            </h2>
+            <div className="flex items-center justify-center gap-4 sm:gap-6 flex-wrap font-display">
+              <div className="rounded-3xl bg-white border-2 border-amber-200 px-5 py-4">
+                <div className="text-5xl">{currentShop.itemA.emoji}</div>
+                <p className="font-bold text-[#27324A] mt-1">{currentShop.itemA.name[medium]}</p>
+                <p className="text-lg font-bold text-emerald-700">₹{formatNumber(currentShop.itemA.price, medium)}</p>
+              </div>
+              <span className="text-3xl font-bold text-amber-600">+</span>
+              <div className="rounded-3xl bg-white border-2 border-amber-200 px-5 py-4">
+                <div className="text-5xl">{currentShop.itemB.emoji}</div>
+                <p className="font-bold text-[#27324A] mt-1">{currentShop.itemB.name[medium]}</p>
+                <p className="text-lg font-bold text-emerald-700">₹{formatNumber(currentShop.itemB.price, medium)}</p>
+              </div>
+            </div>
+            <div className="flex justify-center gap-3 flex-wrap">
+              {currentShop.options.map((opt) => (
+                <ToyButton
+                  key={opt}
+                  variant={shopFeedback === "ok" && opt === currentShop.total ? "meadow" : "white"}
+                  size="lg"
+                  onClick={() => {
+                    if (opt === currentShop.total) {
+                      sfx("success");
+                      setShopFeedback("ok");
+                      void completeItem({
+                        module: "math",
+                        category: "money",
+                        itemId: currentShop.id,
+                        title: `Shop total ₹${currentShop.total}`,
+                        starsReward: 2,
+                      });
+                    } else {
+                      sfx("wrong");
+                      setShopFeedback("try");
+                    }
+                  }}
+                >
+                  ₹{formatNumber(opt, medium)}
+                </ToyButton>
+              ))}
+            </div>
+            {shopFeedback === "try" && (
+              <p className="font-display font-bold text-amber-800">{labels.keepGoing}</p>
+            )}
+            <ToyButton
+              variant="primary"
+              onClick={() => {
+                setShopFeedback(null);
+                setShopIdx((i) => i + 1);
+              }}
+            >
+              <RefreshCw className="w-4 h-4" />
+              {labels.next}
+            </ToyButton>
           </BubbleCard>
         </div>
       )}

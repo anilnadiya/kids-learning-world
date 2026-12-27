@@ -11,6 +11,7 @@ import {
   type GujaratiLetter,
 } from "@/data/gujarati";
 import { BARAKHADI_CONSONANTS, buildBarakhadiRow } from "@/data/barakhadi";
+import { STD1_GU_JODAKSHAR, STD1_GU_OPPOSITES, STD1_GU_SYNONYMS } from "@/data/std1";
 import { numberToEnglishWord, numberToGujaratiWord } from "@/data/math";
 import { useApp } from "@/hooks/useApp";
 import { t } from "@/data/i18n";
@@ -22,7 +23,7 @@ import { AudioButton } from "@/components/ui/AudioButton";
 import { ToyButton } from "@/components/ui/ToyButton";
 import { TracingCanvas } from "@/components/tracing/TracingCanvas";
 
-type GuTab = "swar" | "vyanjan" | "barakhadi" | "numbers" | "writing" | "vocab" | "reading";
+type GuTab = "swar" | "vyanjan" | "barakhadi" | "numbers" | "writing" | "vocab" | "reading" | "std1";
 
 export default function GujaratiPage() {
   const { medium, speak, sfx, completeItem, isItemCompleted, hasGujaratiVoice } = useApp();
@@ -41,6 +42,7 @@ export default function GujaratiPage() {
     { id: "writing", label: medium === "gu" ? "લખવાનું" : "Writing", emoji: "✍️" },
     { id: "vocab", label: medium === "gu" ? "શબ્દો" : "Vocabulary", emoji: "🌸" },
     { id: "reading", label: medium === "gu" ? "વાંચન" : "Reading", emoji: "📖" },
+    { id: "std1", label: medium === "gu" ? "ધોરણ ૧" : "Std 1", emoji: "🎓" },
   ];
 
   const renderAlphabetGrid = (list: GujaratiLetter[], category: string) => (
@@ -402,6 +404,92 @@ export default function GujaratiPage() {
               <AudioButton text={r.gu} lang="gu" fallbackText={r.en} />
             </BubbleCard>
           ))}
+        </div>
+      )}
+
+      {tab === "std1" && (
+        <div className="space-y-6">
+          <section className="space-y-3">
+            <h2 className="font-display text-2xl font-bold text-[#27324A]">
+              ↔️ વિરોધી શબ્દો (Opposites)
+            </h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {STD1_GU_OPPOSITES.map((p) => (
+                <BubbleCard
+                  key={p.id}
+                  interactive
+                  onClick={() => {
+                    sfx("pop");
+                    speak(`${p.left}, વિરોધી ${p.right}`, "gu");
+                  }}
+                  className="flex items-center justify-between gap-3"
+                >
+                  <div className="flex items-center gap-2">
+                    <span className="text-3xl">{p.leftEmoji}</span>
+                    <span className="font-gujarati text-xl font-bold text-[#27324A]">{p.left}</span>
+                  </div>
+                  <span className="font-display font-bold text-pink-400 text-xl">↔</span>
+                  <div className="flex items-center gap-2">
+                    <span className="font-gujarati text-xl font-bold text-pink-600">{p.right}</span>
+                    <span className="text-3xl">{p.rightEmoji}</span>
+                  </div>
+                </BubbleCard>
+              ))}
+            </div>
+          </section>
+
+          <section className="space-y-3">
+            <h2 className="font-display text-2xl font-bold text-[#27324A]">
+              ✨ સમાનાર્થી શબ્દો (Synonyms)
+            </h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              {STD1_GU_SYNONYMS.map((s) => (
+                <BubbleCard
+                  key={s.id}
+                  interactive
+                  onClick={() => {
+                    sfx("pop");
+                    speak(`${s.word}, ${s.meaning}`, "gu");
+                  }}
+                  className="text-center space-y-1.5"
+                >
+                  <span className="text-4xl">{s.emoji}</span>
+                  <p className="font-gujarati text-2xl font-bold text-pink-600">{s.word}</p>
+                  <p className="font-gujarati text-sm font-bold text-slate-600">{s.meaning}</p>
+                </BubbleCard>
+              ))}
+            </div>
+          </section>
+
+          <section className="space-y-3">
+            <h2 className="font-display text-2xl font-bold text-[#27324A]">
+              🔗 જોડાક્ષર શબ્દો (Conjunct Words)
+            </h2>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              {STD1_GU_JODAKSHAR.map((j) => (
+                <BubbleCard
+                  key={j.id}
+                  interactive
+                  onClick={() => {
+                    sfx("pop");
+                    speak(j.word, "gu");
+                    void completeItem({
+                      module: "gujarati",
+                      category: "std1-jodakshar",
+                      itemId: j.id,
+                      title: `Jodakshar: ${j.word}`,
+                      silentIfAlreadyDone: true,
+                    });
+                  }}
+                  className="text-center space-y-1.5"
+                >
+                  <span className="text-4xl">{j.emoji}</span>
+                  <p className="font-gujarati text-2xl font-bold text-[#27324A]">{j.word}</p>
+                  <p className="font-gujarati text-xs font-bold text-sky-700">{j.split}</p>
+                </BubbleCard>
+              ))}
+            </div>
+          </section>
         </div>
       )}
     </div>

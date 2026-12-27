@@ -5,8 +5,8 @@
 export const APP_CONFIG = {
   name: "Kids Learning World",
   shortName: "Kids World",
-  version: "1.6.0",
-  swCacheVersion: "kids-learning-world-v7",
+  version: "1.7.0",
+  swCacheVersion: "kids-learning-world-v8",
   dailyStarGoal: 5,
   maxProfilesLocal: 20,
   targetAges: "4–8",

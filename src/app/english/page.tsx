@@ -9,6 +9,7 @@ import {
   SIMPLE_SENTENCES,
   type EnglishLetter,
 } from "@/data/english";
+import { STD1_EN_OPPOSITES, STD1_RHYMES, STD1_SIGHT_WORDS } from "@/data/std1";
 import { useApp } from "@/hooks/useApp";
 import { t } from "@/data/i18n";
 import { cn } from "@/lib/utils";
@@ -19,7 +20,7 @@ import { AudioButton, SpeechControls } from "@/components/ui/AudioButton";
 import { ToyButton } from "@/components/ui/ToyButton";
 import { TracingCanvas } from "@/components/tracing/TracingCanvas";
 
-type TabId = "alphabet" | "phonics" | "cursive" | "vowels" | "cvc" | "vocab" | "sentences";
+type TabId = "alphabet" | "phonics" | "cursive" | "vowels" | "cvc" | "vocab" | "sentences" | "std1";
 
 export default function EnglishPage() {
   const { medium, speak, sfx, completeItem, isItemCompleted } = useApp();
@@ -45,6 +46,7 @@ export default function EnglishPage() {
     { id: "cvc", label: medium === "gu" ? "CVC શબ્દો" : "CVC Words", emoji: "🐱" },
     { id: "vocab", label: medium === "gu" ? "શબ્દભંડોળ" : "Vocabulary", emoji: "📖" },
     { id: "sentences", label: medium === "gu" ? "વાક્યો" : "Sentences", emoji: "💬" },
+    { id: "std1", label: medium === "gu" ? "ધોરણ ૧" : "Std 1", emoji: "🎓" },
   ];
 
   const markLetter = (letter: EnglishLetter, cat = "alphabet") => {
@@ -460,6 +462,113 @@ export default function EnglishPage() {
                 />
             </BubbleCard>
           ))}
+        </div>
+      )}
+
+      {/* Standard 1 English Pack: Sight Words, Opposites & Rhyming Families */}
+      {tab === "std1" && (
+        <div className="space-y-6">
+          <section className="space-y-3">
+            <h2 className="font-display text-2xl font-bold text-[#27324A]">
+              👀 Sight Words
+            </h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              {STD1_SIGHT_WORDS.map((item) => (
+                <BubbleCard key={item.id} className="flex flex-col justify-between gap-3">
+                  <div className="flex items-center gap-3">
+                    <span className="text-4xl shrink-0">{item.emoji}</span>
+                    <div>
+                      <p className="font-display text-2xl font-bold text-sky-700">{item.word}</p>
+                      <p className="text-xs font-semibold text-slate-600">{item.sentence}</p>
+                    </div>
+                  </div>
+                  <SpeechControls
+                    compact
+                    text={`${item.word}. ${item.sentence}`}
+                    lang="en-IN"
+                    clipKey={`en-${item.id}`}
+                    onAfterPlay={() => {
+                      void completeItem({
+                        module: "english",
+                        category: "std1-sight",
+                        itemId: item.id,
+                        title: `Sight word: ${item.word}`,
+                        silentIfAlreadyDone: true,
+                      });
+                    }}
+                  />
+                </BubbleCard>
+              ))}
+            </div>
+          </section>
+
+          <section className="space-y-3">
+            <h2 className="font-display text-2xl font-bold text-[#27324A]">
+              ↔️ Opposites
+            </h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {STD1_EN_OPPOSITES.map((p) => (
+                <BubbleCard
+                  key={p.id}
+                  interactive
+                  onClick={() => {
+                    sfx("pop");
+                    speak(`${p.left}, opposite is ${p.right}`, "en-IN");
+                  }}
+                  className="flex items-center justify-between gap-3"
+                >
+                  <div className="flex items-center gap-2">
+                    <span className="text-4xl">{p.leftEmoji}</span>
+                    <span className="font-display text-xl font-bold text-[#27324A]">{p.left}</span>
+                  </div>
+                  <span className="font-display font-bold text-sky-400 text-xl">↔</span>
+                  <div className="flex items-center gap-2">
+                    <span className="font-display text-xl font-bold text-pink-600">{p.right}</span>
+                    <span className="text-4xl">{p.rightEmoji}</span>
+                  </div>
+                </BubbleCard>
+              ))}
+            </div>
+          </section>
+
+          <section className="space-y-3">
+            <h2 className="font-display text-2xl font-bold text-[#27324A]">
+              🎵 Rhyming Words
+            </h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              {STD1_RHYMES.map((fam) => (
+                <BubbleCard
+                  key={fam.id}
+                  interactive
+                  onClick={() => {
+                    sfx("pop");
+                    speak(fam.words.join(", "), "en-IN");
+                  }}
+                  className="space-y-3"
+                >
+                  <div className="flex items-center justify-between">
+                    <span
+                      className="px-3 py-1 rounded-full text-white font-display font-bold text-sm"
+                      style={{ backgroundColor: fam.color }}
+                    >
+                      {fam.sound} family
+                    </span>
+                    <span className="text-3xl">{fam.emoji}</span>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    {fam.words.map((w) => (
+                      <span
+                        key={w}
+                        className="px-3 py-1 rounded-xl bg-slate-100 font-display font-bold text-[#27324A]"
+                      >
+                        {w}
+                      </span>
+                    ))}
+                  </div>
+                </BubbleCard>
+              ))}
+            </div>
+          </section>
         </div>
       )}
     </div>

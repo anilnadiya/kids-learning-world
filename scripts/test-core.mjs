@@ -86,9 +86,9 @@ test("No external ad SDKs or unsafe external links in app pages", () => {
   }
 });
 
-test("Service Worker uses v7 cache name and includes all core routes", () => {
+test("Service Worker uses v8 cache name and includes all core routes", () => {
   const sw = fs.readFileSync(path.resolve("public/sw.js"), "utf8");
-  assert.ok(sw.includes("kids-learning-world-v7"), "Expected SW cache v7");
+  assert.ok(sw.includes("kids-learning-world-v8"), "Expected SW cache v8");
   for (const route of ["/", "/english", "/gujarati", "/math", "/gk", "/games", "/tracing", "/stories", "/rewards", "/parent", "/profiles"]) {
     assert.ok(sw.includes(`"${route}"`), `SW missing precache route: ${route}`);
   }
@@ -151,4 +151,20 @@ test("Daily Learning Plan defines plans for Nursery, Jr KG, Sr KG, and Std 1 in 
     assert.ok(src.includes(`"${key}"`), `Missing daily plan task: ${key}`);
   }
   assert.ok(src.includes("getOrderedWorldsForMedium"), "Missing medium-aware world ordering helper");
+});
+
+test("Standard 1 curriculum packs exist (Sight words, Opposites, Rhymes, Jodakshar, ₹ Money)", () => {
+  const src = fs.readFileSync(path.resolve("src/data/std1.ts"), "utf8");
+  for (const exportName of [
+    "STD1_SIGHT_WORDS",
+    "STD1_EN_OPPOSITES",
+    "STD1_RHYMES",
+    "STD1_GU_OPPOSITES",
+    "STD1_GU_SYNONYMS",
+    "STD1_GU_JODAKSHAR",
+    "INDIAN_CURRENCY",
+    "SHOP_QUESTIONS",
+  ]) {
+    assert.ok(src.includes(`export const ${exportName}`), `Missing Std 1 pack: ${exportName}`);
+  }
 });
