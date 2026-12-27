@@ -86,9 +86,9 @@ test("No external ad SDKs or unsafe external links in app pages", () => {
   }
 });
 
-test("Service Worker uses v6 cache name and includes all core routes", () => {
+test("Service Worker uses v7 cache name and includes all core routes", () => {
   const sw = fs.readFileSync(path.resolve("public/sw.js"), "utf8");
-  assert.ok(sw.includes("kids-learning-world-v6"), "Expected SW cache v6");
+  assert.ok(sw.includes("kids-learning-world-v7"), "Expected SW cache v7");
   for (const route of ["/", "/english", "/gujarati", "/math", "/gk", "/games", "/tracing", "/stories", "/rewards", "/parent", "/profiles"]) {
     assert.ok(sw.includes(`"${route}"`), `SW missing precache route: ${route}`);
   }
@@ -143,4 +143,12 @@ test("Standard 1 is enabled and Indian English audio provider exists", () => {
   const providerSrc = fs.readFileSync(path.resolve("src/lib/audio-provider.ts"), "utf8");
   assert.ok(providerSrc.includes("isIndianEnglishVoice"), "Missing en-IN voice detection helper");
   assert.ok(providerSrc.includes("selectBestVoice"), "Missing selectBestVoice helper");
+});
+
+test("Daily Learning Plan defines plans for Nursery, Jr KG, Sr KG, and Std 1 in both mediums", () => {
+  const src = fs.readFileSync(path.resolve("src/lib/daily-plan.ts"), "utf8");
+  for (const key of ["en-nursery-abc", "en-jr-phonics", "en-sr-cvc", "en-std1-read", "gu-nursery-swar", "gu-jr-vyanjan", "gu-sr-bara", "gu-std1-read"]) {
+    assert.ok(src.includes(`"${key}"`), `Missing daily plan task: ${key}`);
+  }
+  assert.ok(src.includes("getOrderedWorldsForMedium"), "Missing medium-aware world ordering helper");
 });

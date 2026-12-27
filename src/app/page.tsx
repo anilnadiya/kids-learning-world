@@ -10,11 +10,13 @@ import { getAvatar } from "@/data/avatars";
 import { APP_CONFIG } from "@/config/app";
 import { getEnabledWorlds } from "@/config/worlds";
 import { getWorldProgressCount } from "@/data/registry";
+import { getDailyPlan, getOrderedWorldsForMedium } from "@/lib/daily-plan";
 import { formatNumber, getTodayKey } from "@/lib/utils";
 import { KidoMascot } from "@/components/mascot/KidoMascot";
 import { ToyButton } from "@/components/ui/ToyButton";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { ProfileFormModal } from "@/components/profile/ProfileFormModal";
+import { DailyPlanCard } from "@/components/home/DailyPlanCard";
 
 const WORLD_CARDS = getEnabledWorlds();
 
@@ -28,7 +30,6 @@ export default function HomePage() {
     .filter((a) => a.timestamp.slice(0, 10) === todayKey)
     .reduce((sum, a) => sum + a.starsEarned, 0);
   const DAILY_GOAL = APP_CONFIG.dailyStarGoal;
-  const dailyDone = todayStars >= DAILY_GOAL;
 
   if (!ready) {
     return (
@@ -94,6 +95,8 @@ export default function HomePage() {
 
   const avatar = getAvatar(activeProfile.avatarId);
   const gradeMeta = GRADES.find((g) => g.id === activeProfile.grade);
+  const dailyTasks = getDailyPlan(activeProfile.grade, medium, activities);
+  const orderedWorlds = getOrderedWorldsForMedium(WORLD_CARDS, medium);
 
   return (
     <div className="space-y-6 sm:space-y-8">
@@ -142,43 +145,20 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Daily Mission Card */}
-      <section className="rounded-3xl bg-white border-2 border-amber-200 border-b-[5px] border-b-amber-300 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm">
-        <div className="flex items-center gap-3.5 min-w-0">
-          <div className="w-12 h-12 shrink-0 rounded-2xl bg-amber-100 flex items-center justify-center text-2xl">
-            {dailyDone ? "🎉" : "🎯"}
-          </div>
-          <div className="min-w-0">
-            <h2 className="font-display text-lg sm:text-xl font-bold text-[#27324A]">
-              {dailyDone
-                ? medium === "gu"
-                  ? "આજનું મિશન પૂર્ણ! શાબાશ!"
-                  : "Today's Quest Complete! Woohoo!"
-                : medium === "gu"
-                ? "આજનું મિશન: ૫ તારા મેળવો!"
-                : "Today's Quest: Earn 5 Stars!"}
-            </h2>
-            <p className="text-xs sm:text-sm font-semibold text-slate-500">
-              {medium === "gu"
-                ? `આજે મેળવેલા તારા: ${formatNumber(todayStars, medium)} / ${formatNumber(DAILY_GOAL, medium)}`
-                : `Stars earned today: ${todayStars} / ${DAILY_GOAL}`}
-            </p>
-          </div>
-        </div>
-        <div className="w-full sm:w-56 shrink-0">
-          <ProgressBar
-            value={todayStars}
-            max={DAILY_GOAL}
-            colorClass={dailyDone ? "bg-emerald-400" : "bg-amber-400"}
-            label="Daily star goal"
-          />
-        </div>
-      </section>
+      {/* Grade & Medium Daily Learning Plan */}
+      <DailyPlanCard
+        tasks={dailyTasks}
+        medium={medium}
+        gradeLabel={gradeMeta?.label[medium] ?? activeProfile.grade}
+        todayStars={todayStars}
+        dailyGoal={DAILY_GOAL}
+        onSelectTask={() => sfx("pop")}
+      />
 
-      {/* Learning Worlds Grid */}
+      {/* Learning Worlds Grid (ordered for active medium) */}
       <section>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
-          {WORLD_CARDS.map((world) => {
+          {orderedWorlds.map((world) => {
             const count = getWorldProgressCount(world, progress);
             return (
               <Link
