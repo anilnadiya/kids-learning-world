@@ -1,0 +1,128 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-display: "Fredoka", "Noto Sans Gujarati", system-ui, sans-serif;
+  --font-body: "Nunito", "Noto Sans Gujarati", system-ui, sans-serif;
+  --font-gujarati: "Noto Sans Gujarati", "Nunito", system-ui, sans-serif;
+  --font-cursive: "Dancing Script", cursive, serif;
+
+  --color-cream: #FFFBF0;
+  --color-ink: #27324A;
+  --color-muted: #5F6E8B;
+  --color-sky-toy: #38BDF8;
+  --color-sun-toy: #FBBF24;
+  --color-berry-toy: #F472B6;
+  --color-meadow-toy: #34D399;
+  --color-grape-toy: #A78BFA;
+  --color-orange-toy: #FB923C;
+}
+
+@layer base {
+  html {
+    background-color: #FFFBF0;
+    color: #27324A;
+    font-family: var(--font-body);
+    -webkit-tap-highlight-color: transparent;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    min-height: 100vh;
+    background-color: #FFFBF0;
+    background-image:
+      radial-gradient(circle at 12% 10%, rgba(186, 230, 253, 0.55) 0%, transparent 32%),
+      radial-gradient(circle at 88% 8%, rgba(254, 240, 138, 0.5) 0%, transparent 30%),
+      radial-gradient(circle at 82% 88%, rgba(251, 207, 232, 0.45) 0%, transparent 34%),
+      radial-gradient(circle at 10% 85%, rgba(167, 243, 208, 0.42) 0%, transparent 32%);
+    background-attachment: fixed;
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+  }
+}
+
+.font-gujarati {
+  font-family: var(--font-gujarati);
+}
+
+.font-cursive {
+  font-family: var(--font-cursive);
+}
+
+/* Playful tactile cartoon shadow style */
+.toy-shadow {
+  box-shadow: 0 6px 0 rgba(39, 50, 74, 0.1), 0 12px 24px -10px rgba(39, 50, 74, 0.15);
+}
+
+.toy-shadow-sm {
+  box-shadow: 0 4px 0 rgba(39, 50, 74, 0.08);
+}
+
+.toy-press {
+  transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 140ms ease;
+}
+
+.toy-press:active {
+  transform: translateY(3px) scale(0.985);
+}
+
+@keyframes floatSlow {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-7px) rotate(2deg);
+  }
+}
+
+@keyframes wiggleGentle {
+  0%, 100% {
+    transform: rotate(-2deg);
+  }
+  50% {
+    transform: rotate(2deg);
+  }
+}
+
+@keyframes popIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.86) translateY(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.animate-float-slow {
+  animation: floatSlow 4.2s ease-in-out infinite;
+}
+
+.animate-wiggle {
+  animation: wiggleGentle 2.8s ease-in-out infinite;
+}
+
+.animate-pop-in {
+  animation: popIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-float-slow,
+  .animate-wiggle,
+  .animate-bounce,
+  .animate-pulse {
+    animation: none !important;
+  }
+}
+
+/* Custom subtle scrollbars for horizontal category bars */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
