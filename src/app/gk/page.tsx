@@ -85,8 +85,8 @@ export default function GkPage() {
             </h2>
             <p className="text-xs font-bold text-slate-600">
               {medium === "gu"
-                ? `${category.title.en} · શીખવા માટે કાર્ડ પર ટેપ કરો!`
-                : `${category.title.gu} · Tap any card to listen & learn!`}
+                ? "શીખવા માટે કોઈપણ કાર્ડ પર ટેપ કરો!"
+                : "Tap any card to listen & learn!"}
             </p>
           </div>
         </div>
@@ -120,9 +120,6 @@ export default function GkPage() {
                 <h3 className="font-display text-2xl font-bold text-[#27324A]">
                   {item[medium]}
                 </h3>
-                <p className="text-sm font-bold text-emerald-700">
-                  {medium === "gu" ? item.en : item.gu}
-                </p>
               </div>
 
               <p className="text-xs font-semibold text-slate-500 leading-relaxed flex-1">

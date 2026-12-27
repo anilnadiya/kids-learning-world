@@ -149,9 +149,6 @@ export default function StoriesPage() {
                 <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#27324A]">
                   {selected.title[medium]}
                 </h2>
-                <p className="text-sm font-bold text-slate-500">
-                  {medium === "gu" ? selected.title.en : selected.title.gu}
-                </p>
               </div>
             </div>
             <ToyButton
@@ -166,14 +163,12 @@ export default function StoriesPage() {
 
           <div className="space-y-3 bg-white/85 rounded-3xl p-5 border-2 border-white">
             {selected.lines.map((line, i) => (
-              <div key={i} className="space-y-0.5">
-                <p className="font-display text-lg sm:text-xl font-semibold text-[#27324A] leading-snug">
-                  {line[medium]}
-                </p>
-                <p className="text-xs sm:text-sm font-semibold text-slate-500">
-                  {medium === "gu" ? line.en : line.gu}
-                </p>
-              </div>
+              <p
+                key={i}
+                className="font-display text-lg sm:text-xl font-semibold text-[#27324A] leading-relaxed"
+              >
+                {line[medium]}
+              </p>
             ))}
           </div>
 

@@ -54,7 +54,7 @@ export const UI_TEXT = {
       "Note: Your device may not have a Gujarati voice pack installed. Audio uses your browser's built-in voice.",
     worlds: {
       english: { title: "English", sub: "ABC, Phonics & Words" },
-      gujarati: { title: "Gujarati", sub: "કખગ, અંક અને શબ્દો" },
+      gujarati: { title: "Gujarati", sub: "Alphabets, Numbers & Words" },
       math: { title: "Maths", sub: "1–100, Sums & Shapes" },
       gk: { title: "GK World", sub: "Animals, Nature & More" },
       games: { title: "Games", sub: "Match, Sort & Puzzles" },

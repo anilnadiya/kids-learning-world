@@ -112,7 +112,7 @@ export function WordPuzzleGame() {
 
       <div className="space-y-1">
         <div className="text-7xl leading-none">{current.emoji}</div>
-        <p className="text-sm font-bold text-slate-500">{current.gu}</p>
+        {medium === "gu" && <p className="text-sm font-bold text-slate-500">{current.gu}</p>}
       </div>
 
       {/* Answer slots */}

@@ -118,7 +118,7 @@ export default function EnglishPage() {
               </div>
               {selected.isVowel && (
                 <span className="inline-block px-3 py-0.5 rounded-full bg-pink-100 text-pink-700 text-xs font-display font-bold">
-                  Vowel (સ્વર)
+                  {medium === "gu" ? "Vowel (સ્વર)" : "Vowel"}
                 </span>
               )}
             </div>
@@ -127,7 +127,9 @@ export default function EnglishPage() {
 
             <div className="space-y-1">
               <h2 className="font-display text-3xl font-bold text-[#27324A]">{selected.word}</h2>
-              <p className="text-base font-bold text-slate-500 font-gujarati">{selected.wordGu}</p>
+              {medium === "gu" && (
+                <p className="text-base font-bold text-slate-500 font-gujarati">{selected.wordGu}</p>
+              )}
               <p className="text-sm font-semibold text-sky-700">{selected.sentence}</p>
             </div>
 
@@ -397,7 +399,9 @@ export default function EnglishPage() {
               <div className="font-display text-2xl font-bold tracking-widest text-[#27324A]">
                 {w.word}
               </div>
-              <p className="text-xs font-bold text-slate-500 font-gujarati">{w.gu}</p>
+              {medium === "gu" && (
+                <p className="text-xs font-bold text-slate-500 font-gujarati">{w.gu}</p>
+              )}
             </BubbleCard>
           ))}
         </div>
@@ -425,7 +429,9 @@ export default function EnglishPage() {
             >
               <div className="text-5xl leading-none">{v.emoji}</div>
               <div className="font-display text-xl font-bold text-[#27324A]">{v.word}</div>
-              <div className="text-sm font-bold text-sky-700 font-gujarati">{v.gu}</div>
+              {medium === "gu" && (
+                <div className="text-sm font-bold text-sky-700 font-gujarati">{v.gu}</div>
+              )}
               <span className="inline-block text-[11px] font-bold text-slate-400">{v.category}</span>
             </BubbleCard>
           ))}
@@ -440,7 +446,9 @@ export default function EnglishPage() {
               <span className="text-5xl shrink-0">{s.emoji}</span>
               <div className="flex-1 min-w-0 space-y-1">
                 <p className="font-display text-xl font-bold text-[#27324A]">{s.text.en}</p>
-                <p className="text-sm font-bold text-slate-500 font-gujarati">{s.text.gu}</p>
+                {medium === "gu" && (
+                  <p className="text-sm font-bold text-slate-500 font-gujarati">{s.text.gu}</p>
+                )}
               </div>
               <AudioButton
                 text={s.text.en}

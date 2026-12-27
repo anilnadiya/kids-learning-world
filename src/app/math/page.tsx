@@ -135,8 +135,8 @@ export default function MathPage() {
                 </h2>
                 <p className="text-sm font-bold text-violet-700">
                   {medium === "gu"
-                    ? `${selectedNum} · ${numberToEnglishWord(selectedNum)}`
-                    : `${formatNumber(selectedNum, "gu")} · ${numberToGujaratiWord(selectedNum)}`}
+                    ? `સંખ્યા ${formatNumber(selectedNum, "gu")}`
+                    : `Number ${selectedNum}`}
                 </p>
               </div>
             </div>
@@ -197,11 +197,13 @@ export default function MathPage() {
               <div className="font-display text-3xl font-bold text-violet-600">
                 {formatNumber(n, medium)}
               </div>
-              <div className="font-display text-base font-bold text-[#27324A]">
-                {numberToEnglishWord(n)}
-              </div>
-              <div className="font-gujarati text-sm font-bold text-pink-600">
-                {numberToGujaratiWord(n)}
+              <div
+                className={cn(
+                  "text-base font-bold text-[#27324A]",
+                  medium === "gu" ? "font-gujarati" : "font-display"
+                )}
+              >
+                {medium === "gu" ? numberToGujaratiWord(n) : numberToEnglishWord(n)}
               </div>
             </BubbleCard>
           ))}

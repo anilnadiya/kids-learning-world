@@ -27,7 +27,7 @@ export default function TracingPage() {
     { id: "lower", label: "abc", emoji: "🔡" },
     { id: "cursive", label: medium === "gu" ? "કર્સિવ" : "Cursive", emoji: "✨" },
     { id: "numbers", label: "0–20", emoji: "🔢" },
-    { id: "gujarati", label: "ગુજરાતી", emoji: "અ" },
+    { id: "gujarati", label: medium === "gu" ? "ગુજરાતી" : "Gujarati", emoji: "અ" },
     { id: "free", label: medium === "gu" ? "મુક્ત ચિત્ર" : "Free Draw", emoji: "🎨" },
   ];
 

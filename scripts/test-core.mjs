@@ -86,9 +86,9 @@ test("No external ad SDKs or unsafe external links in app pages", () => {
   }
 });
 
-test("Service Worker uses v3 cache name and includes all core routes", () => {
+test("Service Worker uses v4 cache name and includes all core routes", () => {
   const sw = fs.readFileSync(path.resolve("public/sw.js"), "utf8");
-  assert.ok(sw.includes("kids-learning-world-v3"), "Expected SW cache v3");
+  assert.ok(sw.includes("kids-learning-world-v4"), "Expected SW cache v4");
   for (const route of ["/", "/english", "/gujarati", "/math", "/gk", "/games", "/tracing", "/stories", "/rewards", "/parent", "/profiles"]) {
     assert.ok(sw.includes(`"${route}"`), `SW missing precache route: ${route}`);
   }
