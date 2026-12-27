@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { CheckCircle2, ChevronLeft, ChevronRight, Sparkles, Volume2 } from "lucide-react";
+import { CheckCircle2, ChevronLeft, ChevronRight, Sparkles } from "lucide-react";
 import {
   CVC_WORDS,
   ENGLISH_ALPHABET,
@@ -15,7 +15,7 @@ import { cn } from "@/lib/utils";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Tabs, type TabItem } from "@/components/ui/Tabs";
 import { BubbleCard } from "@/components/ui/BubbleCard";
-import { AudioButton } from "@/components/ui/AudioButton";
+import { AudioButton, SpeechControls } from "@/components/ui/AudioButton";
 import { ToyButton } from "@/components/ui/ToyButton";
 import { TracingCanvas } from "@/components/tracing/TracingCanvas";
 
@@ -133,12 +133,11 @@ export default function EnglishPage() {
               <p className="text-sm font-semibold text-sky-700">{selected.sentence}</p>
             </div>
 
-            <div className="flex flex-wrap items-center justify-center gap-2.5">
-              <AudioButton
+            <div className="flex flex-col items-center justify-center gap-3 w-full">
+              <SpeechControls
                 text={`${selected.upper}. ${selected.soundCue}. ${selected.sentence}`}
-                lang="en"
-                label={labels.listen}
-                size="md"
+                lang="en-IN"
+                clipKey={`en-alpha-${selected.id}`}
               />
               <ToyButton
                 variant={isItemCompleted("english", `en-alphabet-${selected.id}`) ? "sun" : "meadow"}
@@ -162,17 +161,11 @@ export default function EnglishPage() {
             <h2 className="font-display text-xl sm:text-2xl font-bold text-[#27324A]">
               🎧 {medium === "gu" ? "અવાજ સાંભળીને અક્ષર શોધો!" : "Listen & Find the Letter!"}
             </h2>
-            <ToyButton
-              variant="primary"
-              size="md"
-              onClick={() => {
-                sfx("pop");
-                speak(quizTarget.soundCue, "en");
-              }}
-            >
-              <Volume2 className="w-5 h-5" />
-              {medium === "gu" ? "અવાજ સાંભળો" : "Play Sound"}
-            </ToyButton>
+            <SpeechControls
+              text={quizTarget.soundCue}
+              lang="en-IN"
+              clipKey={`en-phonics-${quizTarget.id}`}
+            />
             <div className="flex items-center justify-center gap-3 flex-wrap pt-1">
               {quizChoices.map((ch) => {
                 const isTarget = ch.id === quizTarget.id;
@@ -450,19 +443,21 @@ export default function EnglishPage() {
                   <p className="text-sm font-bold text-slate-500 font-gujarati">{s.text.gu}</p>
                 )}
               </div>
-              <AudioButton
-                text={s.text.en}
-                lang="en"
-                onClick={() => {
-                  void completeItem({
-                    module: "english",
-                    category: "sentences",
-                    itemId: `en-${s.id}`,
-                    title: s.text.en,
-                    silentIfAlreadyDone: true,
-                  });
-                }}
-              />
+                <SpeechControls
+                  compact
+                  text={s.text.en}
+                  lang="en-IN"
+                  clipKey={`en-sentence-${s.id}`}
+                  onAfterPlay={() => {
+                    void completeItem({
+                      module: "english",
+                      category: "sentences",
+                      itemId: `en-${s.id}`,
+                      title: s.text.en,
+                      silentIfAlreadyDone: true,
+                    });
+                  }}
+                />
             </BubbleCard>
           ))}
         </div>

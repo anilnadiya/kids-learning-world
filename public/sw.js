@@ -1,4 +1,4 @@
-const CACHE_NAME = "kids-learning-world-v5";
+const CACHE_NAME = "kids-learning-world-v6";
 const APP_ROUTES = [
   "/",
   "/offline.html",

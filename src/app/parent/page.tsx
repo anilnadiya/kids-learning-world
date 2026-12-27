@@ -39,6 +39,10 @@ export default function ParentPage() {
     settings,
     medium,
     saveSettings,
+    hasIndianEnglishVoice,
+    englishVoices,
+    activeEnglishVoiceName,
+    speak,
     sfx,
   } = useApp();
   const labels = t(medium);
@@ -281,13 +285,18 @@ export default function ParentPage() {
               </label>
             ))}
             <div className="p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
-              <p className="font-display font-bold text-sm text-[#27324A]">
-                {medium === "gu" ? "બોલવાની ઝડપ (Voice Speed)" : "Voice Speed"}
-              </p>
+              <div className="flex items-center justify-between gap-2">
+                <p className="font-display font-bold text-sm text-[#27324A]">
+                  {medium === "gu" ? "બોલવાની ઝડપ (Voice Speed)" : "Voice Speed"}
+                </p>
+                <span className="text-[11px] font-bold text-sky-700">
+                  {hasIndianEnglishVoice ? "🇮🇳 en-IN Active" : "Default Voice"}
+                </span>
+              </div>
               <div className="grid grid-cols-3 gap-2">
                 {(
                   [
-                    { label: medium === "gu" ? "ધીમી" : "Slow", rate: 0.72 },
+                    { label: medium === "gu" ? "ધીમી" : "Slow", rate: 0.68 },
                     { label: medium === "gu" ? "સામાન્ય" : "Normal", rate: 0.88 },
                     { label: medium === "gu" ? "ઝડપી" : "Fast", rate: 1.05 },
                   ] as const
@@ -306,6 +315,41 @@ export default function ParentPage() {
                   </button>
                 ))}
               </div>
+              {englishVoices.length > 0 && (
+                <div className="pt-2 space-y-1.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <label className="text-xs font-bold text-slate-600">
+                      Indian English Voice (en-IN preferred)
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() => speak("A for Apple. Welcome to Kids Learning World!", "en-IN")}
+                      className="text-xs font-display font-bold text-sky-700 hover:underline cursor-pointer"
+                    >
+                      Test Voice
+                    </button>
+                  </div>
+                  <select
+                    value={settings.preferredEnglishVoiceURI ?? ""}
+                    onChange={(e) =>
+                      void saveSettings({
+                        preferredEnglishVoiceURI: e.target.value || undefined,
+                      })
+                    }
+                    className="w-full h-10 px-3 rounded-xl bg-white border-2 border-slate-200 text-xs font-bold text-[#27324A] focus:border-sky-400 focus:outline-none"
+                  >
+                    <option value="">
+                      Auto (Best en-IN) — {activeEnglishVoiceName || "Default"}
+                    </option>
+                    {englishVoices.map((v) => (
+                      <option key={v.voiceURI} value={v.voiceURI}>
+                        {v.isIndianEnglish ? "🇮🇳 " : ""}
+                        {v.name} ({v.lang})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
             </div>
           </div>
 

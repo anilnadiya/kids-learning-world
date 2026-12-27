@@ -20,8 +20,9 @@ import {
   updateSettings,
 } from "@/lib/db/repository";
 import { celebrateBig, celebrateBurst } from "@/lib/confetti";
-import { useSpeech } from "@/hooks/useSpeech";
+import { useSpeech, type SpeechLang } from "@/hooks/useSpeech";
 import type { SfxType } from "@/lib/audio";
+import type { VoiceSummary } from "@/lib/audio-provider";
 
 interface RewardToast {
   id: string;
@@ -42,7 +43,17 @@ interface AppContextValue {
   activities: ActivityRecord[];
   isOnline: boolean;
   hasGujaratiVoice: boolean;
-  speak: (text: string, lang?: Medium | "en-IN" | "en-US" | "gu-IN", fallbackText?: string) => void;
+  hasIndianEnglishVoice: boolean;
+  englishVoices: VoiceSummary[];
+  activeEnglishVoiceName: string;
+  speak: (
+    text: string,
+    lang?: SpeechLang,
+    fallbackText?: string,
+    optionsOverride?: { rate?: number; clipKey?: string }
+  ) => void;
+  speakSlow: (text: string, lang?: SpeechLang, fallbackText?: string, clipKey?: string) => void;
+  repeatLast: () => void;
   stopSpeech: () => void;
   sfx: (type: SfxType) => void;
   switchProfile: (id: string) => Promise<void>;
@@ -136,10 +147,21 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     []
   );
 
-  const { speak, stop: stopSpeech, sfx, hasGujaratiVoice } = useSpeech({
+  const {
+    speak,
+    speakSlow,
+    repeatLast,
+    stop: stopSpeech,
+    sfx,
+    hasGujaratiVoice,
+    hasIndianEnglishVoice,
+    englishVoices,
+    activeEnglishVoiceName,
+  } = useSpeech({
     speechEnabled: settings.speechEnabled,
     soundEnabled: settings.soundEnabled,
     speechRate: settings.speechRate,
+    preferredEnglishVoiceURI: settings.preferredEnglishVoiceURI,
   });
 
   const completedIds = useMemo(() => {
@@ -235,7 +257,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       activities,
       isOnline,
       hasGujaratiVoice,
+      hasIndianEnglishVoice,
+      englishVoices,
+      activeEnglishVoiceName,
       speak,
+      speakSlow,
+      repeatLast,
       stopSpeech,
       sfx,
       switchProfile,
@@ -258,7 +285,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       activities,
       isOnline,
       hasGujaratiVoice,
+      hasIndianEnglishVoice,
+      englishVoices,
+      activeEnglishVoiceName,
       speak,
+      speakSlow,
+      repeatLast,
       stopSpeech,
       sfx,
       switchProfile,

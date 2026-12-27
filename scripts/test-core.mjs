@@ -86,9 +86,9 @@ test("No external ad SDKs or unsafe external links in app pages", () => {
   }
 });
 
-test("Service Worker uses v5 cache name and includes all core routes", () => {
+test("Service Worker uses v6 cache name and includes all core routes", () => {
   const sw = fs.readFileSync(path.resolve("public/sw.js"), "utf8");
-  assert.ok(sw.includes("kids-learning-world-v5"), "Expected SW cache v5");
+  assert.ok(sw.includes("kids-learning-world-v6"), "Expected SW cache v6");
   for (const route of ["/", "/english", "/gujarati", "/math", "/gk", "/games", "/tracing", "/stories", "/rewards", "/parent", "/profiles"]) {
     assert.ok(sw.includes(`"${route}"`), `SW missing precache route: ${route}`);
   }
@@ -134,4 +134,13 @@ test("English i18n dictionary contains zero Gujarati script leaks", () => {
   assert.ok(guStart > 0, "Expected gu dictionary section in i18n.ts");
   const enBlock = i18n.slice(0, guStart);
   assert.ok(!/[\u0A80-\u0AFF]/.test(enBlock), "Found Gujarati characters inside English i18n dictionary!");
+});
+
+test("Standard 1 is enabled and Indian English audio provider exists", () => {
+  const typesSrc = fs.readFileSync(path.resolve("src/data/types.ts"), "utf8");
+  const std1Match = typesSrc.match(/id:\s*"std-1"[\s\S]*?enabled:\s*(true|false)/);
+  assert.ok(std1Match && std1Match[1] === "true", "Expected std-1 grade to be enabled");
+  const providerSrc = fs.readFileSync(path.resolve("src/lib/audio-provider.ts"), "utf8");
+  assert.ok(providerSrc.includes("isIndianEnglishVoice"), "Missing en-IN voice detection helper");
+  assert.ok(providerSrc.includes("selectBestVoice"), "Missing selectBestVoice helper");
 });

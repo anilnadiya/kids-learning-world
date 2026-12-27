@@ -152,7 +152,7 @@ export function ProfileFormModal({
             <label className="font-display font-bold text-[#27324A]">{labels.gradeClass}</label>
             <span className="text-xs font-bold text-slate-400">{labels.futureGradeNote}</span>
           </div>
-          <div className="grid grid-cols-3 gap-2">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
             {getAvailableGrades().map((g) => (
               <button
                 key={g.id}

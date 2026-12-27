@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { CheckCircle2, Sparkles, Square, Volume2 } from "lucide-react";
+import { CheckCircle2, Sparkles, Square, Turtle, Volume2 } from "lucide-react";
 import { STORIES_AND_RHYMES, type StoryItem } from "@/data/stories";
 import { useApp } from "@/hooks/useApp";
 import { t } from "@/data/i18n";
@@ -11,7 +11,7 @@ import { BubbleCard } from "@/components/ui/BubbleCard";
 import { ToyButton } from "@/components/ui/ToyButton";
 
 export default function StoriesPage() {
-  const { medium, speak, stopSpeech, sfx, completeItem, isItemCompleted } = useApp();
+  const { medium, speak, speakSlow, stopSpeech, sfx, completeItem, isItemCompleted } = useApp();
   const labels = t(medium);
 
   const [filter, setFilter] = useState<"all" | "rhyme" | "story">("all");
@@ -22,30 +22,31 @@ export default function StoriesPage() {
     filter === "all" ? true : item.kind === filter
   );
 
-  const handleReadAloud = () => {
-    if (reading) {
+  const buildStoryText = (lang: "en" | "gu") =>
+    [
+      selected.title[lang],
+      ...selected.lines.map((l) => l[lang]),
+      selected.moral ? selected.moral[lang] : "",
+    ]
+      .filter(Boolean)
+      .join(". ");
+
+  const handleReadAloud = (slow = false) => {
+    if (reading && !slow) {
       stopSpeech();
       setReading(false);
       return;
     }
     sfx("pop");
     setReading(true);
-    const fullText = [
-      selected.title[medium],
-      ...selected.lines.map((l) => l[medium]),
-      selected.moral ? selected.moral[medium] : "",
-    ]
-      .filter(Boolean)
-      .join(". ");
-    const fallback = [
-      selected.title.en,
-      ...selected.lines.map((l) => l.en),
-      selected.moral ? selected.moral.en : "",
-    ]
-      .filter(Boolean)
-      .join(". ");
-    speak(fullText, medium, fallback);
-    window.setTimeout(() => setReading(false), 12000);
+    const fullText = buildStoryText(medium);
+    const fallback = buildStoryText("en");
+    if (slow) {
+      speakSlow(fullText, medium === "en" ? "en-IN" : "gu-IN", fallback);
+    } else {
+      speak(fullText, medium === "en" ? "en-IN" : "gu-IN", fallback);
+    }
+    window.setTimeout(() => setReading(false), slow ? 18000 : 12000);
   };
 
   const done = isItemCompleted("gk", `story-${selected.id}`);
@@ -151,14 +152,24 @@ export default function StoriesPage() {
                 </h2>
               </div>
             </div>
-            <ToyButton
-              variant={reading ? "danger" : "primary"}
-              size="sm"
-              onClick={handleReadAloud}
-            >
-              {reading ? <Square className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
-              {reading ? (medium === "gu" ? "બંધ કરો" : "Stop") : labels.listen}
-            </ToyButton>
+            <div className="flex items-center gap-2 flex-wrap">
+              <ToyButton
+                variant={reading ? "danger" : "primary"}
+                size="sm"
+                onClick={() => handleReadAloud(false)}
+              >
+                {reading ? <Square className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
+                {reading ? (medium === "gu" ? "બંધ કરો" : "Stop") : labels.listen}
+              </ToyButton>
+              <ToyButton
+                variant="sun"
+                size="sm"
+                onClick={() => handleReadAloud(true)}
+              >
+                <Turtle className="w-4 h-4" />
+                {medium === "gu" ? "ધીમે" : "Slow"}
+              </ToyButton>
+            </div>
           </div>
 
           <div className="space-y-3 bg-white/85 rounded-3xl p-5 border-2 border-white">

@@ -48,7 +48,7 @@ export const UI_TEXT = {
     deleteProfile: "Delete Profile",
     englishMedium: "English Medium",
     gujaratiMedium: "Gujarati Medium",
-    futureGradeNote: "Std 1–3 coming soon",
+    futureGradeNote: "Std 2–3 coming soon",
     noAdsNote: "100% Ad-Free · Kid Safe · Offline Ready",
     speechFallbackNotice:
       "Note: Your device may not have a Gujarati voice pack installed. Audio uses your browser's built-in voice.",
@@ -126,7 +126,7 @@ export const UI_TEXT = {
     deleteProfile: "પ્રોફાઇલ કાઢો",
     englishMedium: "અંગ્રેજી માધ્યમ",
     gujaratiMedium: "ગુજરાતી માધ્યમ",
-    futureGradeNote: "ધોરણ ૧–૩ ટૂંક સમયમાં",
+    futureGradeNote: "ધોરણ ૨–૩ ટૂંક સમયમાં",
     noAdsNote: "જાહેરાત વગર · બાળકો માટે સુરક્ષિત · ઓફલાઇન",
     speechFallbackNotice:
       "નોંધ: તમારા ઉપકરણમાં ગુજરાતી અવાજ ઉપલબ્ધ ન હોય તો બ્રાઉઝરનો મૂળ અવાજ વપરાશે.",

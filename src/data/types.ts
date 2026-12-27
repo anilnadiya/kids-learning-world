@@ -59,7 +59,7 @@ export const GRADES: GradeMeta[] = [
     id: "std-1",
     label: { en: "Standard 1", gu: "ધોરણ ૧" },
     ageRange: "6–7 yrs",
-    enabled: false,
+    enabled: true,
     emoji: "📚",
     color: "#A78BFA",
   },
@@ -132,6 +132,7 @@ export interface AppSettings {
   soundEnabled: boolean;
   speechEnabled: boolean;
   speechRate: number;
+  preferredEnglishVoiceURI?: string;
   reducedMotion: boolean;
   updatedAt: string;
 }
