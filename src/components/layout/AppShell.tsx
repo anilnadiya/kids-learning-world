@@ -17,13 +17,22 @@ import {
 import { useApp } from "@/hooks/useApp";
 import { getAvatar } from "@/data/avatars";
 import { t } from "@/data/i18n";
+import { updateProfile } from "@/lib/db/repository";
 import { cn, formatNumber } from "@/lib/utils";
+import { InstallBanner } from "./InstallBanner";
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const { activeProfile, medium, isOnline, rewardToast, dismissToast } = useApp();
+  const { activeProfile, medium, isOnline, rewardToast, dismissToast, sfx } = useApp();
   const labels = t(medium);
   const avatar = getAvatar(activeProfile?.avatarId ?? "lion");
+
+  const toggleLanguage = async () => {
+    if (!activeProfile) return;
+    sfx("click");
+    const nextMedium = activeProfile.medium === "en" ? "gu" : "en";
+    await updateProfile(activeProfile.id, { medium: nextMedium });
+  };
 
   const navItems = [
     { href: "/", label: labels.home, icon: Home, color: "text-sky-600" },
@@ -96,6 +105,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
             {activeProfile && (
               <>
+                <button
+                  type="button"
+                  onClick={() => void toggleLanguage()}
+                  title={medium === "gu" ? "Switch to English" : "ગુજરાતીમાં બદલો"}
+                  className="inline-flex items-center h-9 px-2.5 rounded-full bg-white border-2 border-slate-200 border-b-4 border-b-slate-300 font-display font-bold text-xs text-sky-700 hover:bg-sky-50 cursor-pointer transition-colors"
+                >
+                  {medium === "en" ? "ગુ" : "EN"}
+                </button>
+
                 <div
                   className="inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-full bg-amber-100 border-2 border-amber-300 font-display font-bold text-amber-900 text-sm"
                   aria-label={`${activeProfile.stars} ${labels.stars}`}
@@ -145,6 +163,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       {/* Main Content */}
       <main className="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 pt-4 sm:pt-6 pb-28 md:pb-12">
+        <InstallBanner />
         {children}
       </main>
 

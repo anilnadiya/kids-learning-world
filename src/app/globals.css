@@ -126,3 +126,18 @@
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
+
+@media print {
+  body {
+    background: #ffffff !important;
+    background-image: none !important;
+  }
+  header,
+  nav {
+    display: none !important;
+  }
+  main {
+    max-width: 100% !important;
+    padding: 0 !important;
+  }
+}

@@ -83,7 +83,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const profiles = useLiveQuery(
-    async () => (hydrated ? getDb().profiles.orderBy("createdAt").toArray() : []),
+    async () => {
+      if (!hydrated) return [];
+      const list = await getDb().profiles.toArray();
+      return list.sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+    },
     [hydrated],
     []
   );

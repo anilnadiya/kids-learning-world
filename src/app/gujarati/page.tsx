@@ -10,9 +10,11 @@ import {
   GUJARATI_VOWELS,
   type GujaratiLetter,
 } from "@/data/gujarati";
+import { BARAKHADI_CONSONANTS, buildBarakhadiRow } from "@/data/barakhadi";
+import { numberToEnglishWord, numberToGujaratiWord } from "@/data/math";
 import { useApp } from "@/hooks/useApp";
 import { t } from "@/data/i18n";
-import { cn } from "@/lib/utils";
+import { cn, toGujaratiDigits } from "@/lib/utils";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Tabs, type TabItem } from "@/components/ui/Tabs";
 import { BubbleCard } from "@/components/ui/BubbleCard";
@@ -20,7 +22,7 @@ import { AudioButton } from "@/components/ui/AudioButton";
 import { ToyButton } from "@/components/ui/ToyButton";
 import { TracingCanvas } from "@/components/tracing/TracingCanvas";
 
-type GuTab = "swar" | "vyanjan" | "numbers" | "writing" | "vocab" | "reading";
+type GuTab = "swar" | "vyanjan" | "barakhadi" | "numbers" | "writing" | "vocab" | "reading";
 
 export default function GujaratiPage() {
   const { medium, speak, sfx, completeItem, isItemCompleted, hasGujaratiVoice } = useApp();
@@ -28,11 +30,14 @@ export default function GujaratiPage() {
 
   const [tab, setTab] = useState<GuTab>("swar");
   const [selected, setSelected] = useState<GujaratiLetter>(GUJARATI_VOWELS[0]);
+  const [showHundred, setShowHundred] = useState(false);
+  const [baraIdx, setBaraIdx] = useState(0);
 
   const tabItems: TabItem<GuTab>[] = [
     { id: "swar", label: "સ્વર (Vowels)", emoji: "અ" },
     { id: "vyanjan", label: "વ્યંજન (Consonants)", emoji: "ક" },
-    { id: "numbers", label: "અંક (0–20)", emoji: "૧" },
+    { id: "barakhadi", label: "બારાખડી", emoji: "કા" },
+    { id: "numbers", label: "અંક (0–100)", emoji: "૧" },
     { id: "writing", label: medium === "gu" ? "લખવાનું" : "Writing", emoji: "✍️" },
     { id: "vocab", label: medium === "gu" ? "શબ્દો" : "Vocabulary", emoji: "🌸" },
     { id: "reading", label: medium === "gu" ? "વાંચન" : "Reading", emoji: "📖" },
@@ -141,32 +146,160 @@ export default function GujaratiPage() {
       {tab === "swar" && renderAlphabetGrid(GUJARATI_VOWELS, "swar")}
       {tab === "vyanjan" && renderAlphabetGrid(GUJARATI_CONSONANTS, "vyanjan")}
 
-      {tab === "numbers" && (
-        <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-7 gap-3">
-          {GUJARATI_NUMBERS_20.map((num) => (
-            <BubbleCard
-              key={num.value}
-              interactive
-              onClick={() => {
-                sfx("pop");
-                speak(num.wordGu, "gu", num.wordEn);
-                void completeItem({
-                  module: "gujarati",
-                  category: "numbers",
-                  itemId: `gu-num-${num.value}`,
-                  title: `${num.guDigit} (${num.wordGu})`,
-                  silentIfAlreadyDone: true,
-                });
-              }}
-              className="text-center py-4 px-2 space-y-1"
-            >
-              <div className="font-gujarati text-4xl font-bold text-pink-600">{num.guDigit}</div>
-              <div className="font-gujarati text-base font-bold text-[#27324A]">{num.wordGu}</div>
-              <div className="text-[11px] font-bold text-slate-400">
-                {num.value} · {num.wordEn}
+      {tab === "barakhadi" && (
+        <div className="space-y-4">
+          <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+            {BARAKHADI_CONSONANTS.map((c, idx) => (
+              <button
+                key={c.char}
+                type="button"
+                onClick={() => {
+                  sfx("click");
+                  setBaraIdx(idx);
+                }}
+                className={cn(
+                  "shrink-0 w-12 h-12 rounded-2xl font-gujarati text-2xl font-bold border-2 border-b-4 cursor-pointer transition-all",
+                  baraIdx === idx
+                    ? "bg-pink-500 text-white border-pink-600 border-b-pink-700 scale-105"
+                    : "bg-white text-[#27324A] border-slate-200 border-b-slate-300 hover:bg-pink-50"
+                )}
+              >
+                {c.char}
+              </button>
+            ))}
+          </div>
+
+          <BubbleCard tone="berry" className="space-y-4">
+            <div className="flex items-center justify-between flex-wrap gap-2">
+              <div>
+                <h2 className="font-display text-2xl font-bold text-[#27324A]">
+                  <span className="font-gujarati text-pink-600">
+                    {BARAKHADI_CONSONANTS[baraIdx].char}
+                  </span>{" "}
+                  — {medium === "gu" ? "બારાખડી (૧૨ માત્રાઓ)" : "Barakhadi (12 Vowel Sounds)"}
+                </h2>
+                <p className="text-xs font-bold text-slate-500">
+                  {medium === "gu"
+                    ? "સાંભળવા માટે કોઈપણ અક્ષર પર ટેપ કરો!"
+                    : "Tap any letter card to hear how it sounds!"}
+                </p>
               </div>
-            </BubbleCard>
-          ))}
+              <ToyButton
+                variant="meadow"
+                size="sm"
+                onClick={() =>
+                  void completeItem({
+                    module: "gujarati",
+                    category: "barakhadi",
+                    itemId: `gu-bara-${BARAKHADI_CONSONANTS[baraIdx].char}`,
+                    title: `Barakhadi: ${BARAKHADI_CONSONANTS[baraIdx].char}`,
+                    starsReward: 2,
+                  })
+                }
+              >
+                <Sparkles className="w-4 h-4" />
+                {isItemCompleted("gujarati", `gu-bara-${BARAKHADI_CONSONANTS[baraIdx].char}`)
+                  ? labels.learned
+                  : labels.markLearned}
+              </ToyButton>
+            </div>
+
+            <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-3">
+              {buildBarakhadiRow(BARAKHADI_CONSONANTS[baraIdx]).map((cell) => (
+                <button
+                  key={cell.combined}
+                  type="button"
+                  onClick={() => {
+                    sfx("pop");
+                    speak(cell.combined, "gu", cell.translit);
+                  }}
+                  className="rounded-2xl bg-white border-2 border-slate-200 border-b-4 border-b-slate-300 py-4 px-2 flex flex-col items-center hover:-translate-y-0.5 hover:bg-pink-50 cursor-pointer transition-all"
+                >
+                  <span
+                    className="font-gujarati text-4xl font-bold leading-none"
+                    style={{ color: cell.color }}
+                  >
+                    {cell.combined}
+                  </span>
+                  <span className="text-xs font-display font-bold text-slate-500 mt-1.5">
+                    {cell.translit}
+                  </span>
+                  <span className="text-[10px] font-gujarati font-bold text-slate-400">
+                    ({cell.matraLabel})
+                  </span>
+                </button>
+              ))}
+            </div>
+          </BubbleCard>
+        </div>
+      )}
+
+      {tab === "numbers" && (
+        <div className="space-y-4">
+          <div className="flex items-center gap-2">
+            <ToyButton
+              variant={!showHundred ? "berry" : "white"}
+              size="sm"
+              onClick={() => setShowHundred(false)}
+            >
+              ૦–૨૦ ({medium === "gu" ? "શબ્દો સાથે" : "With Words"})
+            </ToyButton>
+            <ToyButton
+              variant={showHundred ? "berry" : "white"}
+              size="sm"
+              onClick={() => setShowHundred(true)}
+            >
+              ૧–૧૦૦ ({medium === "gu" ? "ચાર્ટ" : "Full Chart"})
+            </ToyButton>
+          </div>
+
+          {!showHundred ? (
+            <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-7 gap-3">
+              {GUJARATI_NUMBERS_20.map((num) => (
+                <BubbleCard
+                  key={num.value}
+                  interactive
+                  onClick={() => {
+                    sfx("pop");
+                    speak(num.wordGu, "gu", num.wordEn);
+                    void completeItem({
+                      module: "gujarati",
+                      category: "numbers",
+                      itemId: `gu-num-${num.value}`,
+                      title: `${num.guDigit} (${num.wordGu})`,
+                      silentIfAlreadyDone: true,
+                    });
+                  }}
+                  className="text-center py-4 px-2 space-y-1"
+                >
+                  <div className="font-gujarati text-4xl font-bold text-pink-600">{num.guDigit}</div>
+                  <div className="font-gujarati text-base font-bold text-[#27324A]">{num.wordGu}</div>
+                  <div className="text-[11px] font-bold text-slate-400">
+                    {num.value} · {num.wordEn}
+                  </div>
+                </BubbleCard>
+              ))}
+            </div>
+          ) : (
+            <div className="grid grid-cols-5 sm:grid-cols-10 gap-2">
+              {Array.from({ length: 100 }, (_, i) => i + 1).map((n) => (
+                <button
+                  key={n}
+                  type="button"
+                  onClick={() => {
+                    sfx("pop");
+                    speak(numberToGujaratiWord(n), "gu", numberToEnglishWord(n));
+                  }}
+                  className="aspect-square rounded-2xl bg-white border-2 border-pink-200 border-b-4 border-b-pink-300 flex flex-col items-center justify-center hover:bg-pink-50 cursor-pointer transition-all"
+                >
+                  <span className="font-gujarati text-xl font-bold text-pink-600 leading-none">
+                    {toGujaratiDigits(n)}
+                  </span>
+                  <span className="text-[10px] font-bold text-slate-400 mt-0.5">{n}</span>
+                </button>
+              ))}
+            </div>
+          )}
         </div>
       )}
 

@@ -1,4 +1,4 @@
-const CACHE_NAME = "kids-learning-world-v1";
+const CACHE_NAME = "kids-learning-world-v3";
 const APP_ROUTES = [
   "/",
   "/offline.html",
@@ -9,6 +9,7 @@ const APP_ROUTES = [
   "/gk",
   "/games",
   "/tracing",
+  "/stories",
   "/rewards",
   "/parent",
   "/manifest.webmanifest",

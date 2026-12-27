@@ -1,10 +1,11 @@
 "use client";
 
-import React, { useMemo, useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
   Download,
   Lock,
+  Printer,
   ShieldCheck,
   Trash2,
   Upload,
@@ -45,12 +46,13 @@ export default function ParentPage() {
   } = useApp();
   const labels = t(medium);
 
-  // Kid-proof arithmetic gate (so toddlers don't accidentally wipe data or change settings)
+  // Kid-proof arithmetic gate (randomized in useEffect to avoid SSR hydration mismatch)
   const [unlocked, setUnlocked] = useState(false);
-  const gate = useMemo(() => {
+  const [gate, setGate] = useState({ a: 14, b: 7, answer: 21 });
+  useEffect(() => {
     const a = 12 + Math.floor(Math.random() * 9);
     const b = 5 + Math.floor(Math.random() * 8);
-    return { a, b, answer: a + b };
+    setGate({ a, b, answer: a + b });
   }, []);
   const [gateInput, setGateInput] = useState("");
   const [gateError, setGateError] = useState(false);
@@ -273,9 +275,40 @@ export default function ParentPage() {
                 />
               </label>
             ))}
+            <div className="p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+              <p className="font-display font-bold text-sm text-[#27324A]">
+                {medium === "gu" ? "બોલવાની ઝડપ (Voice Speed)" : "Voice Speed"}
+              </p>
+              <div className="grid grid-cols-3 gap-2">
+                {(
+                  [
+                    { label: medium === "gu" ? "ધીમી" : "Slow", rate: 0.72 },
+                    { label: medium === "gu" ? "સામાન્ય" : "Normal", rate: 0.88 },
+                    { label: medium === "gu" ? "ઝડપી" : "Fast", rate: 1.05 },
+                  ] as const
+                ).map((s) => (
+                  <button
+                    key={s.rate}
+                    type="button"
+                    onClick={() => void saveSettings({ speechRate: s.rate })}
+                    className={`py-2 rounded-xl font-display font-bold text-xs sm:text-sm border-2 cursor-pointer transition-all ${
+                      Math.abs(settings.speechRate - s.rate) < 0.05
+                        ? "bg-sky-500 text-white border-sky-600"
+                        : "bg-white text-slate-600 border-slate-200 hover:bg-sky-50"
+                    }`}
+                  >
+                    {s.label}
+                  </button>
+                ))}
+              </div>
+            </div>
           </div>
 
-          <div className="pt-2 border-t border-slate-200 flex flex-wrap gap-2.5">
+          <div className="pt-2 border-t border-slate-200 flex flex-wrap gap-2.5 print:hidden">
+            <ToyButton variant="sun" size="sm" onClick={() => window.print()}>
+              <Printer className="w-4 h-4" />
+              {medium === "gu" ? "પ્રગતિ રિપોર્ટ પ્રિન્ટ" : "Print Report"}
+            </ToyButton>
             <ToyButton variant="primary" size="sm" onClick={() => void handleExport()}>
               <Download className="w-4 h-4" />
               {labels.exportBackup}

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { ENGLISH_ALPHABET } from "@/data/english";
 import { GUJARATI_CONSONANTS, GUJARATI_VOWELS } from "@/data/gujarati";
 import { useApp } from "@/hooks/useApp";
@@ -44,6 +45,17 @@ export default function TracingPage() {
       : [];
 
   const traceId = `trace-${mode}-${char}`;
+  const currentIdx = options.indexOf(char);
+  const goPrev = () => {
+    if (options.length === 0) return;
+    sfx("click");
+    setChar(options[(currentIdx - 1 + options.length) % options.length]);
+  };
+  const goNext = () => {
+    if (options.length === 0) return;
+    sfx("click");
+    setChar(options[(currentIdx + 1) % options.length]);
+  };
 
   return (
     <div className="space-y-5">
@@ -102,11 +114,21 @@ export default function TracingPage() {
       )}
 
       <BubbleCard className="space-y-3">
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-3">
+        <div className="flex items-center justify-between gap-2 flex-wrap">
+          <div className="flex items-center gap-2">
+            {mode !== "free" && (
+              <button
+                type="button"
+                aria-label={labels.prev}
+                onClick={goPrev}
+                className="w-10 h-10 rounded-full bg-slate-100 hover:bg-pink-100 text-[#27324A] flex items-center justify-center cursor-pointer transition-colors"
+              >
+                <ChevronLeft className="w-5 h-5" />
+              </button>
+            )}
             <span
               className={cn(
-                "text-4xl font-bold text-pink-600",
+                "text-4xl font-bold text-pink-600 px-1",
                 mode === "cursive"
                   ? "font-cursive"
                   : mode === "gujarati"
@@ -116,6 +138,16 @@ export default function TracingPage() {
             >
               {mode === "free" ? (medium === "gu" ? "મુક્ત ચિત્રકામ 🎨" : "Free Drawing Pad 🎨") : char}
             </span>
+            {mode !== "free" && (
+              <button
+                type="button"
+                aria-label={labels.next}
+                onClick={goNext}
+                className="w-10 h-10 rounded-full bg-slate-100 hover:bg-pink-100 text-[#27324A] flex items-center justify-center cursor-pointer transition-colors"
+              >
+                <ChevronRight className="w-5 h-5" />
+              </button>
+            )}
           </div>
           {mode !== "free" && char && (
             <AudioButton

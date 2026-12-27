@@ -3,6 +3,7 @@
 import React from "react";
 import { Flame, Lock, Star, Trophy } from "lucide-react";
 import { ACHIEVEMENTS } from "@/data/achievements";
+import { STICKERS } from "@/data/stickers";
 import { useApp } from "@/hooks/useApp";
 import { t } from "@/data/i18n";
 import { cn, formatNumber } from "@/lib/utils";
@@ -12,10 +13,11 @@ import { ProgressBar } from "@/components/ui/ProgressBar";
 import { KidoMascot } from "@/components/mascot/KidoMascot";
 
 export default function RewardsPage() {
-  const { activeProfile, achievements, medium, completedIds } = useApp();
+  const { activeProfile, achievements, medium, completedIds, sfx, speak } = useApp();
   const labels = t(medium);
 
   const unlockedSet = new Set(achievements.map((a) => a.badgeId));
+  const currentStars = activeProfile?.stars ?? 0;
 
   return (
     <div className="space-y-6">
@@ -115,6 +117,58 @@ export default function RewardsPage() {
           );
         })}
       </div>
+
+      {/* Collectible Sticker Book */}
+      <BubbleCard tone="berry" className="space-y-4">
+        <div>
+          <h2 className="font-display text-2xl font-bold text-[#27324A]">
+            {medium === "gu" ? "✨ મારી સ્ટીકર બુક" : "✨ My Sticker Book"}
+          </h2>
+          <p className="text-sm font-semibold text-pink-700">
+            {medium === "gu"
+              ? "તારા મેળવીને નવા જાદુઈ સ્ટીકરો ખોલો!"
+              : "Collect stars to unlock magical stickers — you never lose your stars!"}
+          </p>
+        </div>
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          {STICKERS.map((st) => {
+            const owned = currentStars >= st.starsRequired;
+            return (
+              <button
+                key={st.id}
+                type="button"
+                onClick={() => {
+                  if (owned) {
+                    sfx("star");
+                    speak(st.name[medium], medium, st.name.en);
+                  } else {
+                    sfx("click");
+                  }
+                }}
+                className={cn(
+                  "rounded-3xl p-4 border-2 border-b-4 flex flex-col items-center gap-1.5 transition-all cursor-pointer",
+                  owned
+                    ? "bg-white border-pink-300 border-b-pink-400 hover:-translate-y-1 hover:scale-[1.02]"
+                    : "bg-white/50 border-dashed border-slate-300 opacity-65"
+                )}
+                style={owned ? { backgroundColor: st.bg } : undefined}
+              >
+                <span className={cn("text-5xl leading-none", !owned && "grayscale")}>
+                  {st.emoji}
+                </span>
+                <span className="font-display font-bold text-sm text-[#27324A]">
+                  {st.name[medium]}
+                </span>
+                <span className="text-[11px] font-display font-bold text-amber-700">
+                  {owned
+                    ? medium === "gu" ? "ખુલી ગયું!" : "Collected!"
+                    : `⭐ ${formatNumber(st.starsRequired, medium)}`}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </BubbleCard>
     </div>
   );
 }

@@ -9,6 +9,7 @@
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
+    "test": "node --test scripts/test-core.mjs",
     "generate-icons": "node scripts/generate-icons.mjs"
   },
   "dependencies": {

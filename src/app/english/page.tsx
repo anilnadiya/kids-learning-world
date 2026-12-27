@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { CheckCircle2, Sparkles } from "lucide-react";
+import { CheckCircle2, ChevronLeft, ChevronRight, Sparkles, Volume2 } from "lucide-react";
 import {
   CVC_WORDS,
   ENGLISH_ALPHABET,
@@ -27,6 +27,15 @@ export default function EnglishPage() {
 
   const [tab, setTab] = useState<TabId>("alphabet");
   const [selected, setSelected] = useState<EnglishLetter>(ENGLISH_ALPHABET[0]);
+  const [quizRound, setQuizRound] = useState(0);
+  const [quizPicked, setQuizPicked] = useState<string | null>(null);
+  const quizTarget = ENGLISH_ALPHABET[(quizRound * 5 + 2) % ENGLISH_ALPHABET.length];
+  const quizChoices = [
+    quizTarget,
+    ENGLISH_ALPHABET[(quizRound * 5 + 7) % ENGLISH_ALPHABET.length],
+    ENGLISH_ALPHABET[(quizRound * 5 + 13) % ENGLISH_ALPHABET.length],
+    ENGLISH_ALPHABET[(quizRound * 5 + 19) % ENGLISH_ALPHABET.length],
+  ].sort((a, b) => a.upper.localeCompare(b.upper));
 
   const tabItems: TabItem<TabId>[] = [
     { id: "alphabet", label: medium === "gu" ? "A–Z અક્ષરો" : "A–Z", emoji: "🔤" },
@@ -145,41 +154,101 @@ export default function EnglishPage() {
 
       {/* Phonics */}
       {tab === "phonics" && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {ENGLISH_ALPHABET.map((item) => (
-            <BubbleCard
-              key={item.id}
-              interactive
+        <div className="space-y-5">
+          {/* Interactive Sound Finder Mini-Quiz */}
+          <BubbleCard tone="sun" className="text-center space-y-3">
+            <h2 className="font-display text-xl sm:text-2xl font-bold text-[#27324A]">
+              🎧 {medium === "gu" ? "અવાજ સાંભળીને અક્ષર શોધો!" : "Listen & Find the Letter!"}
+            </h2>
+            <ToyButton
+              variant="primary"
+              size="md"
               onClick={() => {
                 sfx("pop");
-                speak(item.soundCue, "en");
-                void completeItem({
-                  module: "english",
-                  category: "phonics",
-                  itemId: `en-phonics-${item.id}`,
-                  title: `Phonics: ${item.upper}`,
-                  silentIfAlreadyDone: true,
-                });
+                speak(quizTarget.soundCue, "en");
               }}
-              className="flex items-center gap-4"
             >
-              <div
-                className="w-16 h-16 shrink-0 rounded-2xl flex items-center justify-center font-display text-3xl font-bold text-white shadow-sm"
-                style={{ backgroundColor: item.color }}
+              <Volume2 className="w-5 h-5" />
+              {medium === "gu" ? "અવાજ સાંભળો" : "Play Sound"}
+            </ToyButton>
+            <div className="flex items-center justify-center gap-3 flex-wrap pt-1">
+              {quizChoices.map((ch) => {
+                const isTarget = ch.id === quizTarget.id;
+                const isPicked = quizPicked === ch.id;
+                return (
+                  <button
+                    key={ch.id}
+                    type="button"
+                    onClick={() => {
+                      if (quizPicked === quizTarget.id) return;
+                      setQuizPicked(ch.id);
+                      if (isTarget) {
+                        sfx("success");
+                        void completeItem({
+                          module: "english",
+                          category: "phonics-quiz",
+                          itemId: `en-pq-${ch.id}`,
+                          title: `Phonics Match: ${ch.upper}`,
+                          starsReward: 1,
+                        });
+                        window.setTimeout(() => {
+                          setQuizPicked(null);
+                          setQuizRound((r) => r + 1);
+                        }, 900);
+                      } else {
+                        sfx("wrong");
+                      }
+                    }}
+                    className={cn(
+                      "w-18 h-18 rounded-2xl border-2 border-b-[5px] font-display text-3xl font-bold cursor-pointer transition-all",
+                      quizPicked && isTarget && "bg-emerald-100 border-emerald-400 text-emerald-800 scale-105",
+                      isPicked && !isTarget && "bg-rose-100 border-rose-400 text-rose-700",
+                      !isPicked && !(quizPicked === quizTarget.id && isTarget) && "bg-white border-amber-300 text-[#27324A] hover:-translate-y-0.5"
+                    )}
+                  >
+                    {ch.upper}
+                  </button>
+                );
+              })}
+            </div>
+          </BubbleCard>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {ENGLISH_ALPHABET.map((item) => (
+              <BubbleCard
+                key={item.id}
+                interactive
+                onClick={() => {
+                  sfx("pop");
+                  speak(item.soundCue, "en");
+                  void completeItem({
+                    module: "english",
+                    category: "phonics",
+                    itemId: `en-phonics-${item.id}`,
+                    title: `Phonics: ${item.upper}`,
+                    silentIfAlreadyDone: true,
+                  });
+                }}
+                className="flex items-center gap-4"
               >
-                {item.upper}{item.lower}
-              </div>
-              <div className="min-w-0 flex-1">
-                <p className="font-display text-lg font-bold text-[#27324A] flex items-center gap-2">
-                  <span>{item.emoji}</span>
-                  <span>{item.word}</span>
-                </p>
-                <p className="text-xs font-bold text-sky-700">{item.phonics}</p>
-                <p className="text-xs font-semibold text-slate-500">{item.soundCue}</p>
-              </div>
-              <AudioButton text={item.soundCue} lang="en" />
-            </BubbleCard>
-          ))}
+                <div
+                  className="w-16 h-16 shrink-0 rounded-2xl flex items-center justify-center font-display text-3xl font-bold text-white shadow-sm"
+                  style={{ backgroundColor: item.color }}
+                >
+                  {item.upper}{item.lower}
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="font-display text-lg font-bold text-[#27324A] flex items-center gap-2">
+                    <span>{item.emoji}</span>
+                    <span>{item.word}</span>
+                  </p>
+                  <p className="text-xs font-bold text-sky-700">{item.phonics}</p>
+                  <p className="text-xs font-semibold text-slate-500">{item.soundCue}</p>
+                </div>
+                <AudioButton text={item.soundCue} lang="en" />
+              </BubbleCard>
+            ))}
+          </div>
         </div>
       )}
 
@@ -209,10 +278,34 @@ export default function EnglishPage() {
 
           <BubbleCard className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-3">
-                <span className="font-cursive text-4xl font-bold text-pink-600">
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  aria-label={labels.prev}
+                  onClick={() => {
+                    const idx = ENGLISH_ALPHABET.findIndex((l) => l.id === selected.id);
+                    setSelected(ENGLISH_ALPHABET[(idx - 1 + ENGLISH_ALPHABET.length) % ENGLISH_ALPHABET.length]);
+                    sfx("click");
+                  }}
+                  className="w-10 h-10 rounded-full bg-slate-100 hover:bg-pink-100 text-[#27324A] flex items-center justify-center cursor-pointer transition-colors"
+                >
+                  <ChevronLeft className="w-5 h-5" />
+                </button>
+                <span className="font-cursive text-4xl font-bold text-pink-600 px-1">
                   {selected.upper} {selected.lower}
                 </span>
+                <button
+                  type="button"
+                  aria-label={labels.next}
+                  onClick={() => {
+                    const idx = ENGLISH_ALPHABET.findIndex((l) => l.id === selected.id);
+                    setSelected(ENGLISH_ALPHABET[(idx + 1) % ENGLISH_ALPHABET.length]);
+                    sfx("click");
+                  }}
+                  className="w-10 h-10 rounded-full bg-slate-100 hover:bg-pink-100 text-[#27324A] flex items-center justify-center cursor-pointer transition-colors"
+                >
+                  <ChevronRight className="w-5 h-5" />
+                </button>
                 <span className="font-display font-bold text-slate-600">
                   {selected.emoji} {selected.word}
                 </span>

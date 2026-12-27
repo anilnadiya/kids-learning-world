@@ -26,6 +26,14 @@ class KidsLearningDB extends Dexie {
       settings: "key",
       syncQueue: "id, entityType, synced, createdAt",
     });
+    this.version(2).stores({
+      profiles: "id, name, grade, medium, createdAt, updatedAt",
+      progress: "id, profileId, [profileId+module], [profileId+module+category], updatedAt",
+      activities: "id, profileId, module, timestamp",
+      achievements: "id, profileId, badgeId, unlockedAt",
+      settings: "key",
+      syncQueue: "id, entityType, synced, createdAt",
+    });
   }
 }
 

@@ -18,7 +18,7 @@ import { BubbleCard } from "@/components/ui/BubbleCard";
 import { AudioButton } from "@/components/ui/AudioButton";
 import { ToyButton } from "@/components/ui/ToyButton";
 
-type MathTab = "numbers" | "names" | "counting" | "order" | "ops" | "shapes";
+type MathTab = "numbers" | "names" | "counting" | "order" | "compare" | "ops" | "shapes" | "tables";
 
 function ShapeSvg({ id, color }: { id: string; color: string }) {
   switch (id) {
@@ -89,13 +89,25 @@ export default function MathPage() {
   const [patternOk, setPatternOk] = useState<boolean | null>(null);
   const currentPattern = PATTERNS[patternIdx % PATTERNS.length];
 
+  // Compare (<, =, >) state
+  const [cmpRound, setCmpRound] = useState(0);
+  const cmpLeft = useMemo(() => 1 + ((cmpRound * 4) % 9), [cmpRound]);
+  const cmpRight = useMemo(() => (cmpRound % 4 === 0 ? cmpLeft : 1 + ((cmpRound * 3 + 2) % 9)), [cmpRound, cmpLeft]);
+  const cmpAnswer = cmpLeft > cmpRight ? ">" : cmpLeft < cmpRight ? "<" : "=";
+  const [cmpFeedback, setCmpFeedback] = useState<"ok" | "try" | null>(null);
+
+  // Times Tables Preview (Std 1 bridge!)
+  const [tableNum, setTableNum] = useState(2);
+
   const tabItems: TabItem<MathTab>[] = [
     { id: "numbers", label: "1–100", emoji: "🔢" },
     { id: "names", label: medium === "gu" ? "સંખ્યા નામ" : "Names", emoji: "📝" },
     { id: "counting", label: medium === "gu" ? "ગણતરી" : "Counting", emoji: "🍎" },
     { id: "order", label: medium === "gu" ? "પહેલાં/પછી" : "Before/After", emoji: "↔️" },
+    { id: "compare", label: medium === "gu" ? "નાનું/મોટું" : "Compare", emoji: "⚖️" },
     { id: "ops", label: medium === "gu" ? "સરવાળા/બાદબાકી" : "+ and −", emoji: "➕" },
     { id: "shapes", label: medium === "gu" ? "આકાર અને પેટર્ન" : "Shapes", emoji: "🔺" },
+    { id: "tables", label: medium === "gu" ? "ઘડિયા" : "Tables", emoji: "✖️" },
   ];
 
   return (
@@ -336,6 +348,127 @@ export default function MathPage() {
             {labels.next}
           </ToyButton>
         </BubbleCard>
+      )}
+
+      {/* Compare (<, =, >) */}
+      {tab === "compare" && (
+        <BubbleCard className="text-center space-y-5">
+          <h2 className="font-display text-2xl font-bold text-[#27324A]">
+            {medium === "gu" ? "કઈ સંખ્યા મોટી છે? સાચું ચિહ્ન પસંદ કરો!" : "Pick the right sign: <  =  >"}
+          </h2>
+
+          <div className="flex items-center justify-center gap-4 sm:gap-6 font-display text-4xl sm:text-5xl font-bold flex-wrap">
+            <div className="p-4 rounded-3xl bg-sky-50 border-2 border-sky-200 min-w-[110px]">
+              <div className="text-sky-700">{formatNumber(cmpLeft, medium)}</div>
+              <div className="text-base mt-1 leading-snug">{"🍎".repeat(cmpLeft)}</div>
+            </div>
+            <div className="w-18 h-18 rounded-full bg-amber-100 border-4 border-dashed border-amber-400 flex items-center justify-center text-amber-700">
+              {cmpFeedback === "ok" ? cmpAnswer : "?"}
+            </div>
+            <div className="p-4 rounded-3xl bg-pink-50 border-2 border-pink-200 min-w-[110px]">
+              <div className="text-pink-700">{formatNumber(cmpRight, medium)}</div>
+              <div className="text-base mt-1 leading-snug">{"🍎".repeat(cmpRight)}</div>
+            </div>
+          </div>
+
+          <div className="flex items-center justify-center gap-4">
+            {(["<", "=", ">"] as const).map((sym) => (
+              <ToyButton
+                key={sym}
+                variant={cmpFeedback === "ok" && sym === cmpAnswer ? "meadow" : "white"}
+                size="lg"
+                className="w-20 h-16 text-3xl"
+                onClick={() => {
+                  if (sym === cmpAnswer) {
+                    sfx("success");
+                    setCmpFeedback("ok");
+                    void completeItem({
+                      module: "math",
+                      category: "compare",
+                      itemId: `cmp-${cmpLeft}-${cmpRight}`,
+                      title: `${cmpLeft} ${sym} ${cmpRight}`,
+                      starsReward: 1,
+                    });
+                  } else {
+                    sfx("wrong");
+                    setCmpFeedback("try");
+                  }
+                }}
+              >
+                {sym}
+              </ToyButton>
+            ))}
+          </div>
+
+          {cmpFeedback === "try" && (
+            <p className="font-display font-bold text-amber-700">{labels.keepGoing}</p>
+          )}
+          <ToyButton
+            variant="primary"
+            onClick={() => {
+              setCmpFeedback(null);
+              setCmpRound((r) => r + 1);
+            }}
+          >
+            <RefreshCw className="w-4 h-4" />
+            {labels.next}
+          </ToyButton>
+        </BubbleCard>
+      )}
+
+      {/* Times Tables Preview (1–10) */}
+      {tab === "tables" && (
+        <div className="space-y-4">
+          <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+            {Array.from({ length: 10 }, (_, i) => i + 1).map((n) => (
+              <button
+                key={n}
+                type="button"
+                onClick={() => {
+                  sfx("click");
+                  setTableNum(n);
+                }}
+                className={cn(
+                  "shrink-0 w-12 h-12 rounded-2xl font-display text-xl font-bold border-2 border-b-4 cursor-pointer transition-all",
+                  tableNum === n
+                    ? "bg-violet-500 text-white border-violet-600 border-b-violet-700 scale-105"
+                    : "bg-white text-[#27324A] border-slate-200 border-b-slate-300 hover:bg-violet-50"
+                )}
+              >
+                {formatNumber(n, medium)}
+              </button>
+            ))}
+          </div>
+
+          <BubbleCard tone="grape" className="space-y-3">
+            <h2 className="font-display text-2xl font-bold text-[#27324A] text-center">
+              {medium === "gu"
+                ? `${formatNumber(tableNum, medium)} નો ઘડિયો`
+                : `Table of ${tableNum}`}
+            </h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              {Array.from({ length: 10 }, (_, i) => i + 1).map((mult) => {
+                const prod = tableNum * mult;
+                return (
+                  <button
+                    key={mult}
+                    type="button"
+                    onClick={() => {
+                      sfx("pop");
+                      speak(`${tableNum} times ${mult} equals ${prod}`, "en");
+                    }}
+                    className="rounded-2xl bg-white border-2 border-violet-200 px-4 py-3 flex items-center justify-between font-display text-xl font-bold text-[#27324A] hover:bg-violet-100/60 cursor-pointer transition-colors"
+                  >
+                    <span>
+                      {formatNumber(tableNum, medium)} × {formatNumber(mult, medium)}
+                    </span>
+                    <span className="text-violet-600">= {formatNumber(prod, medium)}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </BubbleCard>
+        </div>
       )}
 
       {/* Addition & Subtraction */}
