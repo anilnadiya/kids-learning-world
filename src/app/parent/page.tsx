@@ -15,8 +15,12 @@ import {
 } from "lucide-react";
 import { useApp } from "@/hooks/useApp";
 import { t } from "@/data/i18n";
-import { GRADES, type ModuleId } from "@/data/types";
+import { GRADES } from "@/data/types";
 import { getAvatar } from "@/data/avatars";
+import { APP_CONFIG } from "@/config/app";
+import { getEnabledWorlds } from "@/config/worlds";
+import { getWorldProgressCount } from "@/data/registry";
+import { getPendingSyncCount } from "@/lib/sync";
 import { exportBackupJson, importBackupJson, resetAllData } from "@/lib/db/repository";
 import { formatNumber, formatRelativeDate } from "@/lib/utils";
 import { PageHeader } from "@/components/layout/PageHeader";
@@ -24,27 +28,25 @@ import { BubbleCard } from "@/components/ui/BubbleCard";
 import { ToyButton } from "@/components/ui/ToyButton";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 
-const MODULE_META: { id: ModuleId; emoji: string; goal: number; color: string }[] = [
-  { id: "english", emoji: "🔤", goal: 40, color: "bg-sky-500" },
-  { id: "gujarati", emoji: "અ", goal: 40, color: "bg-pink-500" },
-  { id: "math", emoji: "🧮", goal: 30, color: "bg-violet-500" },
-  { id: "gk", emoji: "🌍", goal: 36, color: "bg-emerald-500" },
-  { id: "games", emoji: "🎮", goal: 5, color: "bg-amber-500" },
-  { id: "tracing", emoji: "✍️", goal: 20, color: "bg-fuchsia-500" },
-];
+const ENABLED_WORLDS = getEnabledWorlds();
 
 export default function ParentPage() {
   const {
     profiles,
     activeProfile,
+    progress,
     activities,
     settings,
     medium,
     saveSettings,
-    moduleCompletionCount,
     sfx,
   } = useApp();
   const labels = t(medium);
+  const [queuedChanges, setQueuedChanges] = useState(0);
+
+  useEffect(() => {
+    void getPendingSyncCount().then(setQueuedChanges).catch(() => undefined);
+  }, [activities.length, profiles.length]);
 
   // Kid-proof arithmetic gate (randomized in useEffect to avoid SSR hydration mismatch)
   const [unlocked, setUnlocked] = useState(false);
@@ -212,23 +214,26 @@ export default function ParentPage() {
             {labels.moduleProgress} {activeProfile ? `— ${activeProfile.name}` : ""}
           </h2>
           <div className="space-y-3">
-            {MODULE_META.map((m) => {
-              const count = moduleCompletionCount(m.id);
+            {ENABLED_WORLDS.map((w) => {
+              const count = getWorldProgressCount(w, progress);
               return (
-                <div key={m.id} className="space-y-1">
+                <div key={w.id} className="space-y-1">
                   <div className="flex items-center justify-between text-sm font-bold">
                     <span>
-                      {m.emoji} {labels.worlds[m.id].title}
+                      {w.emoji} {w.title[medium]}
                     </span>
                     <span className="text-slate-500">
-                      {formatNumber(count, medium)} / {formatNumber(m.goal, medium)}
+                      {formatNumber(count, medium)} / {formatNumber(w.goal, medium)}
                     </span>
                   </div>
-                  <ProgressBar value={count} max={m.goal} colorClass={m.color} />
+                  <ProgressBar value={count} max={w.goal} colorClass={w.barColor} />
                 </div>
               );
             })}
           </div>
+          <p className="text-[11px] font-bold text-slate-400 pt-2 border-t border-slate-100">
+            v{APP_CONFIG.version} · Local-First Storage · {queuedChanges} updates queued for future cloud sync
+          </p>
         </BubbleCard>
 
         <BubbleCard className="space-y-4">

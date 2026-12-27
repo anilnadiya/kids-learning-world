@@ -2,7 +2,8 @@
 
 import React, { useEffect, useState } from "react";
 import { AVATARS, THEME_COLORS } from "@/data/avatars";
-import { GRADES, type ChildProfile, type GradeId, type Medium } from "@/data/types";
+import { type ChildProfile, type GradeId, type Medium } from "@/data/types";
+import { getAvailableGrades } from "@/data/registry";
 import { t } from "@/data/i18n";
 import { cn } from "@/lib/utils";
 import { Modal } from "@/components/ui/Modal";
@@ -152,7 +153,7 @@ export function ProfileFormModal({
             <span className="text-xs font-bold text-slate-400">{labels.futureGradeNote}</span>
           </div>
           <div className="grid grid-cols-3 gap-2">
-            {GRADES.filter((g) => g.enabled).map((g) => (
+            {getAvailableGrades().map((g) => (
               <button
                 key={g.id}
                 type="button"

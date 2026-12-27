@@ -7,80 +7,19 @@ import { useApp } from "@/hooks/useApp";
 import { t } from "@/data/i18n";
 import { GRADES } from "@/data/types";
 import { getAvatar } from "@/data/avatars";
+import { APP_CONFIG } from "@/config/app";
+import { getEnabledWorlds } from "@/config/worlds";
+import { getWorldProgressCount } from "@/data/registry";
 import { formatNumber, getTodayKey } from "@/lib/utils";
 import { KidoMascot } from "@/components/mascot/KidoMascot";
 import { ToyButton } from "@/components/ui/ToyButton";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { ProfileFormModal } from "@/components/profile/ProfileFormModal";
 
-const WORLD_CARDS = [
-  {
-    id: "english",
-    href: "/english",
-    emoji: "🔤",
-    gradient: "from-sky-400 to-blue-500",
-    border: "border-b-blue-700",
-    softBg: "bg-sky-50",
-    goal: 40,
-  },
-  {
-    id: "gujarati",
-    href: "/gujarati",
-    emoji: "અ",
-    gradient: "from-pink-400 to-rose-500",
-    border: "border-b-rose-700",
-    softBg: "bg-pink-50",
-    goal: 40,
-  },
-  {
-    id: "math",
-    href: "/math",
-    emoji: "🧮",
-    gradient: "from-violet-400 to-purple-500",
-    border: "border-b-purple-700",
-    softBg: "bg-violet-50",
-    goal: 30,
-  },
-  {
-    id: "gk",
-    href: "/gk",
-    emoji: "🌍",
-    gradient: "from-emerald-400 to-teal-500",
-    border: "border-b-teal-700",
-    softBg: "bg-emerald-50",
-    goal: 36,
-  },
-  {
-    id: "games",
-    href: "/games",
-    emoji: "🎮",
-    gradient: "from-amber-400 to-orange-500",
-    border: "border-b-orange-700",
-    softBg: "bg-amber-50",
-    goal: 5,
-  },
-  {
-    id: "tracing",
-    href: "/tracing",
-    emoji: "✍️",
-    gradient: "from-fuchsia-400 to-pink-500",
-    border: "border-b-pink-700",
-    softBg: "bg-fuchsia-50",
-    goal: 20,
-  },
-  {
-    id: "stories",
-    href: "/stories",
-    emoji: "📚",
-    gradient: "from-indigo-400 to-blue-500",
-    border: "border-b-indigo-700",
-    softBg: "bg-indigo-50",
-    goal: 6,
-  },
-] as const;
+const WORLD_CARDS = getEnabledWorlds();
 
 export default function HomePage() {
-  const { ready, activeProfile, medium, achievements, activities, moduleCompletionCount, sfx } = useApp();
+  const { ready, activeProfile, medium, achievements, activities, progress, sfx } = useApp();
   const labels = t(medium);
   const [createOpen, setCreateOpen] = useState(false);
 
@@ -88,7 +27,7 @@ export default function HomePage() {
   const todayStars = activities
     .filter((a) => a.timestamp.slice(0, 10) === todayKey)
     .reduce((sum, a) => sum + a.starsEarned, 0);
-  const DAILY_GOAL = 5;
+  const DAILY_GOAL = APP_CONFIG.dailyStarGoal;
   const dailyDone = todayStars >= DAILY_GOAL;
 
   if (!ready) {
@@ -240,16 +179,7 @@ export default function HomePage() {
       <section>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
           {WORLD_CARDS.map((world) => {
-            const isStories = world.id === "stories";
-            const meta = isStories
-              ? {
-                  title: medium === "gu" ? "વાર્તાઓ અને ગીતો" : "Stories & Rhymes",
-                  sub: medium === "gu" ? "બાળગીતો અને બોધવાર્તા" : "Sing-alongs & Morals",
-                }
-              : labels.worlds[world.id];
-            const count = isStories
-              ? activities.filter((a) => a.category === "stories").length
-              : moduleCompletionCount(world.id);
+            const count = getWorldProgressCount(world, progress);
             return (
               <Link
                 key={world.id}
@@ -270,16 +200,16 @@ export default function HomePage() {
 
                 <div className="space-y-1">
                   <h2 className="font-display text-2xl font-bold text-[#27324A]">
-                    {meta.title}
+                    {world.title[medium]}
                   </h2>
-                  <p className="text-sm font-semibold text-slate-600">{meta.sub}</p>
+                  <p className="text-sm font-semibold text-slate-600">{world.subtitle[medium]}</p>
                 </div>
 
                 <ProgressBar
                   value={count}
                   max={world.goal}
                   colorClass={`bg-gradient-to-r ${world.gradient}`}
-                  label={meta.title}
+                  label={world.title[medium]}
                 />
               </Link>
             );

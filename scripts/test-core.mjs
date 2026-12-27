@@ -109,3 +109,29 @@ test("Barakhadi covers 12 matras and Stories & Stickers datasets exist", () => {
   const stickers = fs.readFileSync(path.resolve("src/data/stickers.ts"), "utf8");
   assert.ok([...stickers.matchAll(/id:\s*"st-/g)].length >= 8, "Expected >= 8 stickers");
 });
+
+test("Centralized WORLDS registry matches app routes and SW cache", () => {
+  const worldsSrc = fs.readFileSync(path.resolve("src/config/worlds.ts"), "utf8");
+  const sw = fs.readFileSync(path.resolve("public/sw.js"), "utf8");
+  const appCfg = fs.readFileSync(path.resolve("src/config/app.ts"), "utf8");
+
+  const swMatch = appCfg.match(/swCacheVersion:\s*"([^"]+)"/);
+  assert.ok(swMatch, "APP_CONFIG must define swCacheVersion");
+  assert.ok(sw.includes(swMatch[1]), `sw.js must match APP_CONFIG.swCacheVersion (${swMatch[1]})`);
+
+  const hrefs = [...worldsSrc.matchAll(/href:\s*"([^"]+)"/g)].map((m) => m[1]);
+  assert.ok(hrefs.length >= 7, `Expected >= 7 registered worlds, got ${hrefs.length}`);
+  for (const href of hrefs) {
+    const pagePath = path.resolve(`src/app${href}/page.tsx`);
+    assert.ok(fs.existsSync(pagePath), `World route missing page file: ${pagePath}`);
+    assert.ok(sw.includes(`"${href}"`), `World route missing from SW precache: ${href}`);
+  }
+});
+
+test("English i18n dictionary contains zero Gujarati script leaks", () => {
+  const i18n = fs.readFileSync(path.resolve("src/data/i18n.ts"), "utf8");
+  const guStart = i18n.indexOf("\n  gu: {");
+  assert.ok(guStart > 0, "Expected gu dictionary section in i18n.ts");
+  const enBlock = i18n.slice(0, guStart);
+  assert.ok(!/[\u0A80-\u0AFF]/.test(enBlock), "Found Gujarati characters inside English i18n dictionary!");
+});
