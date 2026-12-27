@@ -19,7 +19,7 @@ import { getAvatar } from "@/data/avatars";
 import { t } from "@/data/i18n";
 import { updateProfile } from "@/lib/db/repository";
 import { cn, formatNumber } from "@/lib/utils";
-import { InstallBanner } from "./InstallBanner";
+import { InstallButton } from "./InstallBanner";
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -105,6 +105,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
             {activeProfile && (
               <>
+                <InstallButton />
+
                 <button
                   type="button"
                   onClick={() => void toggleLanguage()}
@@ -149,13 +151,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             )}
 
             {!activeProfile && (
-              <Link
-                href="/profiles"
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-2xl bg-sky-500 text-white font-display font-semibold text-sm border-b-4 border-sky-700"
-              >
-                <Users className="w-4 h-4" />
-                <span>{labels.profiles}</span>
-              </Link>
+              <>
+                <InstallButton />
+                <Link
+                  href="/profiles"
+                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-2xl bg-sky-500 text-white font-display font-semibold text-sm border-b-4 border-sky-700"
+                >
+                  <Users className="w-4 h-4" />
+                  <span>{labels.profiles}</span>
+                </Link>
+              </>
             )}
           </div>
         </div>
@@ -163,7 +168,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       {/* Main Content */}
       <main className="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 pt-4 sm:pt-6 pb-28 md:pb-12">
-        <InstallBanner />
         {children}
       </main>
 
